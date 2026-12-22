@@ -107,3 +107,98 @@ Read `DECISIONS.md` and implement GET by ID, PUT and DELETE endpoints using the 
 **Outcome:**  
 All eight test cases and the repeated DELETE test passed. Partial updates preserved unchanged fields, invalid amounts and future dates were rejected, extra fields were ignored, and deleted expenses could no longer be retrieved.
 
+### Task: Implement filtering, search and pagination for expenses
+
+**Prompt given to Code0:**
+Upgrade the existing `getExpenses` controller to support category filtering, date-range filtering, case-insensitive title search, and pagination. Validate query parameters, escape regex input, use the same filter for fetching and counting, sort by date and creation time, and return pagination metadata.
+
+**What Code0 generated:**
+- Updated `getExpenses` in `expenseController.js`.
+- Added category and date-range filtering.
+- Added case-insensitive title search with regex escaping.
+- Added pagination with default values and a maximum limit of 100.
+- Added validation for invalid query parameters.
+- Used `Promise.all()` for the expense query and `countDocuments()`.
+
+**What I independently verified:**
+- Default pagination and custom page limits.
+- Empty results for pages beyond the last page.
+- Category filtering.
+- Inclusive date-range filtering.
+- Combined category and date filters.
+- Case-insensitive search.
+- Regex special-character handling.
+- Invalid category, dates, pagination values, reversed date ranges, and object-style query parameters.
+- Maximum pagination limit of 100.
+
+**Outcome:** All 12 test cases passed successfully. Filtering, search, pagination, and query validation work as expected.
+
+{
+  "success": true,
+  "data": {
+    "total": {
+      "count": 11,
+      "amount": 33180
+    },
+    "thisMonth": {
+      "month": "2026-12",
+      "count": 8,
+      "amount": 20080
+    },
+    "byCategory": [
+      {
+        "count": 2,
+        "category": "Rent",
+        "total": 24000
+      },
+      {
+        "count": 3,
+        "category": "Food",
+        "total": 3250
+      },
+      {
+        "count": 1,
+        "category": "Shopping",
+        "total": 2500
+      },
+      {
+        "count": 1,
+        "category": "Bills",
+        "total": 1800
+      },
+      {
+        "count": 1,
+        "category": "Other",
+        "total": 600
+      },
+      {
+        "count": 2,
+        "category": "Transport",
+        "total": 580
+      },
+      {
+        "count": 1,
+        "category": "Health",
+        "total": 450
+      }
+    ],
+    "byMonth": [
+      {
+        "count": 3,
+        "year": 2026,
+        "month": 11,
+        "total": 13100
+      },
+      {
+        "count": 8,
+        "year": 2026,
+        "month": 12,
+        "total": 20080
+      }
+    ]
+  }
+}
+
+
+
+

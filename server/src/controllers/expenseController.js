@@ -252,3 +252,144 @@ exports.deleteExpense = async (request, response, next) => {
     next(error);
   }
 };
+
+// Summarize expenses with separate, simple aggregation pipelines.
+exports.getExpenseSummary = async (request, response, next) => {
+  try {
+    const now = new Date();
+    const monthStart = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
+    );
+    const nextMonthStart = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)
+    );
+    const month = `${monthStart.getUTCFullYear()}-${String(
+      monthStart.getUTCMonth() + 1
+    ).padStart(2, "0")}`;
+
+    // Overall total pipeline.
+    const totalPipeline = [
+      // $group combines all expenses and sums their amounts and counts.
+      {
+        $group: {
+          _id: null,
+          amount: { $sum: "$amount" },
+          count: { $sum: 1 },
+        },
+      },
+      // $project removes the group id and rounds the total.
+      {
+        $project: {
+          _id: 0,
+          amount: { $round: ["$amount", 2] },
+          count: 1,
+        },
+      },
+    ];
+
+    // Current-month total pipeline.
+    const thisMonthPipeline = [
+      // $match keeps dates from the start of this UTC month before next month.
+      {
+        $match: {
+          date: { $gte: monthStart, $lt: nextMonthStart },
+        },
+      },
+      // $group combines the matching month expenses into totals.
+      {
+        $group: {
+          _id: null,
+          amount: { $sum: "$amount" },
+          count: { $sum: 1 },
+        },
+      },
+      // $project removes the group id and rounds the monthly total.
+      {
+        $project: {
+          _id: 0,
+          amount: { $round: ["$amount", 2] },
+          count: 1,
+        },
+      },
+    ];
+
+    // Category breakdown pipeline.
+    const byCategoryPipeline = [
+      // $group combines expenses that share the same category.
+      {
+        $group: {
+          _id: "$category",
+          total: { $sum: "$amount" },
+          count: { $sum: 1 },
+        },
+      },
+      // $sort places categories with the largest totals first.
+      { $sort: { total: -1, _id: 1 } },
+      // $project renames the category and rounds its total.
+      {
+        $project: {
+          _id: 0,
+          category: "$_id",
+          total: { $round: ["$total", 2] },
+          count: 1,
+        },
+      },
+    ];
+
+    // Monthly breakdown pipeline.
+    const byMonthPipeline = [
+      // $project extracts the UTC year and month from each expense date.
+      {
+        $project: {
+          amount: 1,
+          year: { $year: "$date" },
+          month: { $month: "$date" },
+        },
+      },
+      // $group combines expenses in the same year and month.
+      {
+        $group: {
+          _id: { year: "$year", month: "$month" },
+          total: { $sum: "$amount" },
+          count: { $sum: 1 },
+        },
+      },
+      // $sort orders the month groups from oldest to newest.
+      { $sort: { "_id.year": 1, "_id.month": 1 } },
+      // $project reshapes each month and rounds its total.
+      {
+        $project: {
+          _id: 0,
+          year: "$_id.year",
+          month: "$_id.month",
+          total: { $round: ["$total", 2] },
+          count: 1,
+        },
+      },
+    ];
+
+    const [totalResult, thisMonthResult, byCategory, byMonth] =
+      await Promise.all([
+        Expense.aggregate(totalPipeline),
+        Expense.aggregate(thisMonthPipeline),
+        Expense.aggregate(byCategoryPipeline),
+        Expense.aggregate(byMonthPipeline),
+      ]);
+
+    const thisMonth = thisMonthResult[0]
+      ? { month, ...thisMonthResult[0] }
+      : { month, amount: 0, count: 0 };
+
+    response.status(200).json({
+      success: true,
+      data: {
+        total: totalResult[0] || { amount: 0, count: 0 },
+        thisMonth,
+        byCategory,
+        byMonth,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
