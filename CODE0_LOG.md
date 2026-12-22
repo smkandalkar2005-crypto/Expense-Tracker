@@ -382,3 +382,35 @@ Use functional components and hooks. Do not add a routing library or dependencie
 ### Outcome
 
 Code0 successfully implemented the requested frontend API integration and expense list. Manual acceptance tests passed, and both `npm run lint` and `npm run build` completed successfully.
+
+
+### Activity 9: Add and Edit Expense Form (Step 2.3)
+
+**Prompt given to Code0:**
+
+Implement a reusable `ExpenseForm.jsx` component supporting both adding and editing expenses.
+
+Requirements:
+- Include controlled fields for title, amount, category, date, and notes.
+- Implement client-side validation matching the backend validation rules.
+- Use the seven supported expense categories.
+- Prevent future dates and calculate today's date using local date parts.
+- Support both Add Expense and Edit Expense modes.
+- Display API validation errors and normal submission errors above the form.
+- Preserve entered values when submission fails.
+- Disable submission while a request is in progress.
+- Integrate the form with `Expenses.jsx` and existing expense API functions.
+- Add Edit buttons to the expense list.
+- Support cancelling edit mode.
+- After successful creation or update, refresh the expense list and return to Add Expense mode.
+- Display a success message that disappears after three seconds.
+- Use React hooks, existing dependencies, and existing project structure.
+- Do not modify backend files or install additional packages.
+
+**Code0-generated files:**
+- `client/src/components/ExpenseForm.jsx`
+- `client/src/components/ExpenseList.jsx`
+- `client/src/pages/Expenses.jsx`
+- `client/src/index.css`
+
+**Outcome:** Code0 implemented the reusable add/edit form, validation, expense-list editing controls, and page integration.

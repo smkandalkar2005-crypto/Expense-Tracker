@@ -1,4 +1,4 @@
-function ExpenseList({ expenses, loading, error, onRetry }) {
+function ExpenseList({ expenses, loading, error, onRetry, onEdit }) {
   if (loading) {
     return <p className="status-message">Loading expenses...</p>;
   }
@@ -28,6 +28,7 @@ function ExpenseList({ expenses, loading, error, onRetry }) {
             <th>Amount</th>
             <th>Date</th>
             <th>Notes</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -50,6 +51,11 @@ function ExpenseList({ expenses, loading, error, onRetry }) {
                 })}
               </td>
               <td>{expense.notes || "-"}</td>
+              <td>
+                <button type="button" onClick={() => onEdit(expense)}>
+                  Edit
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
