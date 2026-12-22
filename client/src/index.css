@@ -44,10 +44,99 @@ button:disabled {
   opacity: 0.65;
 }
 
+.page-tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem max(1rem, calc((100% - 1100px) / 2));
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.page-tabs button {
+  color: #334155;
+  background: transparent;
+}
+
+.page-tabs button:hover,
+.page-tabs button.active-tab {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
 .app-container {
   width: min(1100px, calc(100% - 2rem));
   margin: 0 auto;
   padding: 2rem 0;
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.summary-card,
+.dashboard-section {
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+.summary-card h2,
+.dashboard-section h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.summary-card p {
+  margin-bottom: 0;
+  color: #64748b;
+}
+
+.summary-card .summary-value {
+  color: #1f2937;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.dashboard-section {
+  margin: 1.5rem 0;
+}
+
+.category-chart {
+  display: grid;
+  gap: 1rem;
+}
+
+.category-row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.category-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.category-bar-track {
+  height: 0.75rem;
+  overflow: hidden;
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+.category-bar {
+  height: 100%;
+  background: #2563eb;
+  border-radius: inherit;
+}
+
+.category-percentage {
+  color: #64748b;
+  font-size: 0.875rem;
 }
 
 .expense-form {
@@ -221,6 +310,10 @@ tbody tr:last-child td {
 }
 
 @media (max-width: 640px) {
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+
   .expense-form {
     grid-template-columns: 1fr;
   }

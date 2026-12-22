@@ -469,3 +469,28 @@ Fix the loading issue in the Expenses page where the expense list briefly appear
 - Updated `client/src/index.css` for filter and pagination styling.
 - Corrected the loading-state handling so the debounce timer does not leave the page stuck in Loading.
 
+## Activity 11: Build Dashboard with Summary Cards, Category Chart and Monthly Table
+
+**Prompt given to Code0:**
+
+Read DECISIONS.md and the Summary endpoint section. The server is complete; do not touch server/. The Expenses page works; do not break it.
+
+Add a Dashboard page using getSummary() with the following components and functionality:
+
+1. `SummaryCards.jsx`: Display monthly spending, all-time total and top category.
+2. `CategoryChart.jsx`: Create a horizontal CSS bar chart showing category totals and percentages, with division-by-zero protection.
+3. Add a monthly summary table displaying month, expense count and total, newest month first.
+4. `Dashboard.jsx`: Fetch summary data on mount and display loading, error with Retry, and empty states.
+5. Update `App.jsx` with Dashboard and Expenses tabs using React state, without a routing library. Render only the active page and make Dashboard the default tab.
+
+Format currency using the Indian locale and INR. Generate month labels from year and month values using UTC to avoid timezone-related month shifts.
+
+Use React hooks only. Do not install additional packages or modify server code.
+
+**What Code0 generated/modified:**
+
+- Created `client/src/components/SummaryCards.jsx`.
+- Created `client/src/components/CategoryChart.jsx`.
+- Created `client/src/pages/Dashboard.jsx`.
+- Updated `client/src/App.jsx` with Dashboard and Expenses tabs.
+- Updated `client/src/index.css` with dashboard and chart styling.
