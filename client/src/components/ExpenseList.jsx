@@ -1,4 +1,12 @@
-function ExpenseList({ expenses, loading, error, onRetry, onEdit }) {
+function ExpenseList({
+  expenses,
+  loading,
+  error,
+  onRetry,
+  onEdit,
+  onDelete,
+  deletingId,
+}) {
   if (loading) {
     return <p className="status-message">Loading expenses...</p>;
   }
@@ -52,8 +60,20 @@ function ExpenseList({ expenses, loading, error, onRetry, onEdit }) {
               </td>
               <td>{expense.notes || "-"}</td>
               <td>
-                <button type="button" onClick={() => onEdit(expense)}>
+                <button
+                  type="button"
+                  onClick={() => onEdit(expense)}
+                  disabled={deletingId === expense._id}
+                >
                   Edit
+                </button>
+                <button
+                  type="button"
+                  className="delete-button"
+                  onClick={() => onDelete(expense)}
+                  disabled={deletingId === expense._id}
+                >
+                  Delete
                 </button>
               </td>
             </tr>

@@ -414,3 +414,28 @@ Requirements:
 - `client/src/index.css`
 
 **Outcome:** Code0 implemented the reusable add/edit form, validation, expense-list editing controls, and page integration.
+
+
+Update `CODE0_LOG.md` with the Step 2.4 activity.
+
+Add a new activity documenting only:
+
+1. The exact prompt/task given to Code0 for implementing expense deletion with confirmation.
+2. What Code0 generated or modified:
+   - `client/src/components/ExpenseList.jsx`
+   - `client/src/pages/Expenses.jsx`
+   - Delete button with confirmation using `window.confirm`.
+   - Per-row button disabling during deletion.
+   - Success and error handling, including 404 handling and list refresh.
+   - Resetting the form when the currently edited expense is deleted.
+
+Do not include:
+- Antigravity prompts or activity.
+- Manual code corrections.
+- Manual acceptance test results.
+- Lint/build results.
+- General project progress.
+
+Preserve all existing log entries and formatting. Do not modify any other file.
+
+
