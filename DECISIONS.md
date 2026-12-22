@@ -1,0 +1,218 @@
+# Expense Tracker – Technical Decisions
+
+## 1. Project Overview
+
+Expense Tracker is a full-stack web application built using the MERN stack. It allows users to record, manage and analyze their daily expenses through a simple and user-friendly interface.
+
+The application focuses on expense management through CRUD operations, category-based filtering, date-range filtering, search and spending summaries.
+
+## 2. Features
+
+### In Scope
+
+- Add, edit, delete and view expenses.
+- Categorize expenses.
+- Filter expenses by category and date range.
+- Search expenses by title.
+- Paginate expense records.
+- Dashboard displaying total spending for the current month.
+- Category-wise spending breakdown.
+- Monthly spending summary.
+
+### Expense Categories
+
+- Food
+- Transport
+- Rent
+- Bills
+- Shopping
+- Health
+- Other
+
+### Out of Scope / Known Limitations
+
+The following features are excluded from the initial version:
+
+- User authentication and login.
+- Multiple user accounts.
+- Recurring expenses.
+- Receipt uploads.
+- Multi-currency support.
+
+## 3. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React.js |
+| Backend | Node.js |
+| Backend Framework | Express.js |
+| Database | MongoDB |
+| ODM | Mongoose |
+| API Communication | Axios |
+| AI Development Tool | Code0 |
+
+## 4. Database Design
+
+### Mongoose Model: Expense
+
+| Field | Type | Validation / Rules |
+|---|---|---|
+| title | String | Required, trimmed, 2–100 characters |
+| amount | Number | Required, greater than 0, maximum 10,000,000 |
+| category | String | Required, predefined enum values |
+| date | Date | Required, defaults to today, cannot be in the future |
+| notes | String | Optional, maximum 300 characters |
+| createdAt | Date | Automatically generated |
+| updatedAt | Date | Automatically generated |
+
+Mongoose timestamps will be enabled using `{ timestamps: true }`.
+
+### Database Index
+
+An index will be created on `{ date: -1 }` to improve the performance of date-based sorting and filtering.
+
+## 5. API Design
+
+Base URL: `/api`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/expenses` | Create a new expense |
+| GET | `/expenses` | Retrieve expenses with filtering, searching and pagination |
+| GET | `/expenses/:id` | Retrieve a single expense |
+| PUT | `/expenses/:id` | Update an existing expense |
+| DELETE | `/expenses/:id` | Delete an expense |
+| GET | `/expenses/summary` | Retrieve total, category-wise and monthly spending summaries |
+
+### GET /expenses Query Parameters
+
+- `category`: Filter by expense category.
+- `from`: Filter expenses from a specific date.
+- `to`: Filter expenses up to a specific date.
+- `search`: Search expenses by title.
+- `page`: Page number for pagination.
+- `limit`: Number of records per page.
+
+### API Response Expectations
+
+- POST returns HTTP 201 when an expense is created successfully.
+- Successful retrieval and update operations return HTTP 200.
+- Missing resources return HTTP 404.
+- Invalid input and invalid ObjectIds return HTTP 400.
+
+### Route Registration
+
+The `/expenses/summary` route must be registered before `/expenses/:id` to prevent Express from interpreting `summary` as an ID parameter.
+
+## 6. Error Handling
+
+All API errors will follow a consistent response format.
+
+Example:
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": []
+}
+```
+
+Expected HTTP status codes:
+
+- 400 – Validation errors and invalid MongoDB ObjectIds.
+- 404 – Requested resource not found.
+- 500 – Internal server errors.
+
+A centralized error-handling middleware will manage API errors consistently.
+
+## 7. Application Architecture
+
+The application follows a client-server architecture.
+
+```text
+React Frontend
+      |
+      | Axios HTTP Requests
+      |
+Express REST API
+      |
+      | Mongoose
+      |
+MongoDB Database
+```
+
+The frontend handles user interactions and displays expense information.
+
+The Express backend processes requests, validates input and communicates with MongoDB using Mongoose.
+
+## 8. Project Structure
+
+```text
+expense-tracker/
+├── README.md
+├── DECISIONS.md
+├── CODE0_LOG.md
+│
+├── server/
+│   ├── package.json
+│   ├── .env.example
+│   └── src/
+│       ├── server.js
+│       ├── app.js
+│       ├── config/
+│       │   └── db.js
+│       ├── models/
+│       │   └── Expense.js
+│       ├── controllers/
+│       │   └── expenseController.js
+│       ├── routes/
+│       │   └── expenseRoutes.js
+│       ├── middleware/
+│       │   ├── errorHandler.js
+│       │   └── validate.js
+│       └── tests/
+│           └── expense.test.js
+│
+└── client/
+    └── src/
+        ├── api/
+        │   └── expenses.js
+        ├── components/
+        │   ├── ExpenseForm.jsx
+        │   ├── ExpenseList.jsx
+        │   ├── Filters.jsx
+        │   ├── SummaryCards.jsx
+        │   └── CategoryChart.jsx
+        ├── pages/
+        │   ├── Dashboard.jsx
+        │   └── Expenses.jsx
+        └── App.jsx
+```
+
+## 9. Development Approach
+
+The application will be developed incrementally.
+
+1. Set up the Express server and MongoDB connection.
+2. Implement the Expense model and validation.
+3. Develop and test CRUD APIs.
+4. Implement filtering, searching and pagination.
+5. Develop the expense summary aggregation.
+6. Build the React frontend.
+7. Integrate the frontend with backend APIs.
+8. Test application workflows and fix bugs.
+9. Complete project documentation and GitHub submission.
+
+Code0 will be used as an AI development assistant during selected development activities. Generated code will be reviewed, tested and independently verified.
+
+## 10. Technical Decisions
+
+- Separate `app.js` from `server.js` to make the Express application independently testable using Supertest.
+- Keep routes, controllers, models and middleware in separate files.
+- Use Mongoose for database operations and schema validation.
+- Use centralized error-handling middleware.
+- Keep Axios API calls in a separate frontend API module.
+- Use environment variables for database configuration.
+- Register specific routes before dynamic parameter routes.
+- Maintain a modular and maintainable project structure.
