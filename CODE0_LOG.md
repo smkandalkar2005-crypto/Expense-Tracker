@@ -439,3 +439,33 @@ Do not include:
 Preserve all existing log entries and formatting. Do not modify any other file.
 
 
+## Activity 10: Add Filters, Search and Pagination to Expense List
+
+**Prompt given to Code0:**
+Implement Step 2.5 – Filters, Search and Pagination UI for the Expense Tracker. Read `DECISIONS.md` first and follow the existing API design. Do not modify the server.
+
+Add:
+- `Filters.jsx` with category, date range, title search and Clear Filters.
+- Pagination with Previous/Next, current page, total pages and total expense count.
+- Page size of 10 expenses.
+- Debounced title search (approximately 400 ms).
+- API requests using the existing `getExpenses()` function with filters, page and limit.
+- Reset pagination to page 1 whenever a filter changes.
+- Prevent API requests when the From date is later than the To date.
+- Handle stale API responses using an effect cleanup flag.
+- Preserve current filters and page after create, edit and delete operations.
+- Automatically move to the last valid page if the current page becomes invalid after deletion.
+- Display separate empty states for no expenses and no matching filtered results.
+
+Use React hooks only. Do not install additional packages or change server code.
+
+**Additional prompt given to Code0 (loading-state correction):**
+Fix the loading issue in the Expenses page where the expense list briefly appears and then remains stuck on Loading. The debounce timer should only update `appliedSearch` and must not change the loading state. Set loading to true when a valid API request actually starts inside the data-fetching effect. Preserve the existing debounce, stale-response cleanup, date validation, filters, pagination and CRUD functionality. Do not modify server code or unrelated files.
+
+**What Code0 generated/modified:**
+- Created `client/src/components/Filters.jsx` for category, date and title filters.
+- Updated `client/src/components/ExpenseList.jsx` with pagination controls and total expense information.
+- Updated `client/src/pages/Expenses.jsx` to manage filters, debounced search, pagination, API fetching and loading states.
+- Updated `client/src/index.css` for filter and pagination styling.
+- Corrected the loading-state handling so the debounce timer does not leave the page stuck in Loading.
+

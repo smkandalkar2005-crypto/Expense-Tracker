@@ -6,6 +6,11 @@ function ExpenseList({
   onEdit,
   onDelete,
   deletingId,
+  page,
+  totalPages,
+  total,
+  onPageChange,
+  hasFilters,
 }) {
   if (loading) {
     return <p className="status-message">Loading expenses...</p>;
@@ -23,7 +28,23 @@ function ExpenseList({
   }
 
   if (expenses.length === 0) {
-    return <p className="status-message">No expenses yet</p>;
+    return (
+      <>
+        <p className="status-message">
+          {hasFilters ? "No expenses match your filters" : "No expenses yet"}
+        </p>
+        <div className="pagination">
+          <button type="button" disabled>
+            Previous
+          </button>
+          <span>Page {page} of {totalPages}</span>
+          <span>{total} expenses total</span>
+          <button type="button" disabled>
+            Next
+          </button>
+        </div>
+      </>
+    );
   }
 
   return (
@@ -80,6 +101,24 @@ function ExpenseList({
           ))}
         </tbody>
       </table>
+      <div className="pagination">
+        <button
+          type="button"
+          onClick={() => onPageChange(page - 1)}
+          disabled={page <= 1}
+        >
+          Previous
+        </button>
+        <span>Page {page} of {totalPages}</span>
+        <span>{total} expenses total</span>
+        <button
+          type="button"
+          onClick={() => onPageChange(page + 1)}
+          disabled={page >= totalPages}
+        >
+          Next
+        </button>
+      </div>
     </div>
   );
 }

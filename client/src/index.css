@@ -131,6 +131,44 @@ button:disabled {
   border-radius: 0.375rem;
 }
 
+.filters-panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+.filter-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.filter-field label {
+  font-weight: 600;
+}
+
+.filter-field input,
+.filter-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  color: inherit;
+  font: inherit;
+}
+
+.filter-error {
+  color: #b91c1c;
+}
+
 .status-message,
 .error-state {
   margin: 1.5rem 0;
@@ -149,6 +187,16 @@ button:disabled {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #e5e7eb;
 }
 
 table {
@@ -175,5 +223,9 @@ tbody tr:last-child td {
 @media (max-width: 640px) {
   .expense-form {
     grid-template-columns: 1fr;
+  }
+
+  .filters-panel {
+    grid-template-columns: 1fr 1fr;
   }
 }
