@@ -1,6 +1,5 @@
 const Expense = require("../models/Expense");
 
-// Only copy supported fields so clients cannot create unexpected expense properties.
 exports.createExpense = async (request, response, next) => {
   try {
     const { title, amount, category, date, notes } = request.body;
@@ -12,7 +11,6 @@ exports.createExpense = async (request, response, next) => {
   }
 };
 
-// Apply supported query filters, search, sorting and pagination.
 exports.getExpenses = async (request, response, next) => {
   try {
     const query = request.query;
@@ -183,7 +181,6 @@ exports.getExpenses = async (request, response, next) => {
   }
 };
 
-// Return a single expense or report when the ObjectId is valid but unmatched.
 exports.getExpenseById = async (request, response, next) => {
   try {
     const expense = await Expense.findById(request.params.id);
@@ -201,7 +198,6 @@ exports.getExpenseById = async (request, response, next) => {
   }
 };
 
-// Update only fields supplied by the client and validate them against the schema.
 exports.updateExpense = async (request, response, next) => {
   try {
     const updates = {};
@@ -232,7 +228,6 @@ exports.updateExpense = async (request, response, next) => {
   }
 };
 
-// Delete an existing expense by id.
 exports.deleteExpense = async (request, response, next) => {
   try {
     const expense = await Expense.findByIdAndDelete(request.params.id);

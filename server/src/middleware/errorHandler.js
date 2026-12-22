@@ -1,5 +1,4 @@
-// Centralize API errors so responses and status codes remain consistent.
-module.exports = (error, request, response, next) => {
+module.exports = (error, _request, response, _next) => {
   if (error.name === "ValidationError") {
     const errors = Object.values(error.errors).map((detail) => detail.message);
     return response.status(400).json({

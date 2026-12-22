@@ -3,7 +3,6 @@ const cors = require("cors");
 const expenseRoutes = require("./routes/expenseRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
-// Keep middleware and routes separate from server startup for independent testing.
 const app = express();
 
 app.use(cors());
@@ -15,7 +14,6 @@ app.get("/api/health", (request, response) => {
 
 app.use("/api/expenses", expenseRoutes);
 
-// Respond consistently when no route matches the request.
 app.use((request, response) => {
   response.status(404).json({
     success: false,

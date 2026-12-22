@@ -3,7 +3,6 @@ require("dotenv").config();
 const app = require("./app");
 const connectDB = require("./config/db");
 
-// Wait for MongoDB before accepting HTTP requests.
 const startServer = async () => {
   await connectDB();
 

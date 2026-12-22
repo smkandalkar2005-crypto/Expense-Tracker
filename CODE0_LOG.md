@@ -1,3 +1,5 @@
+# Code0 Development Log – Expense Tracker
+
 ## Activity 1: Express Server Foundation
 
 ### 1. Task / Objective
@@ -42,8 +44,8 @@ Code0 also explained how the three files work together.
 - Reviewed the generated code against the project architecture in `DECISIONS.md`.
 - Checked JavaScript syntax for all three files.
 - Ran `npm run dev` and verified that the backend connected successfully to the local MongoDB database.
-- Opened `http://localhost:5000/api/health` and confirmed that it returned the expected JSON response: `{ "status": "ok" }`.
-- Verified that `server/.env` is ignored by Git to prevent database configuration from being uploaded to GitHub.
+- Opened `http://localhost:5000/api/health` and confirmed that it returned `{ "status": "ok" }`.
+- Verified that `server/.env` is ignored by Git.
 - Confirmed that only the requested backend foundation files were created.
 
 ### 5. Issues / Changes
@@ -54,20 +56,82 @@ No changes to the generated application code were required.
 
 ### 6. Outcome
 
-Successfully established the Express backend foundation with a working local MongoDB connection and health-check endpoint. The application is ready for the next development phase: creating the Expense Mongoose model.
+Successfully established the Express backend foundation with a working local MongoDB connection and health-check endpoint.
 
-### Task 2: Create and List Expense Endpoints with Error Handling
+---
 
-**Prompt given to Code0:**  
+## Activity 2: Expense Model Creation and Validation Review
+
+### 1. Task / Objective
+
+Create the Mongoose Expense model with appropriate fields, schema validation, automatic timestamps and a database index.
+
+### 2. What I Implemented
+
+Created `server/src/models/Expense.js` with the following fields:
+
+- `title`: Required, trimmed, 2–100 characters.
+- `amount`: Required, greater than zero, maximum 10,000,000.
+- `category`: Required, restricted to seven predefined categories.
+- `date`: Required, defaults to the current date and cannot be in the future.
+- `notes`: Optional, maximum 300 characters.
+- `createdAt` and `updatedAt`: Automatically generated using Mongoose timestamps.
+
+Added a descending index on the `date` field.
+
+### 3. Code0 Review
+
+Asked Code0 to review the model implementation for validation correctness and potential issues.
+
+Code0 identified:
+- The difference between minimum amount validation and a custom greater-than-zero validator.
+- The need to enable `runValidators: true` when updating documents using `findByIdAndUpdate`.
+
+The amount validation was implemented using a custom validator checking `value > 0`. The date validation was retained to allow expenses dated today while rejecting future calendar dates.
+
+### 4. What I Independently Verified
+
+Created and executed `server/src/scripts/testModel.js` using Mongoose validation.
+
+Tested nine cases:
+
+1. Valid expense.
+2. Title shorter than two characters.
+3. Zero amount.
+4. Negative amount.
+5. Amount exceeding the maximum.
+6. Invalid category.
+7. Future date.
+8. Today's date.
+9. Notes exceeding 300 characters.
+
+All nine cases produced the expected results.
+
+### 5. Outcome
+
+The Expense model was implemented, reviewed and independently tested. All nine validation scenarios passed.
+
+---
+
+## Activity 3: Create and List Expense Endpoints with Error Handling
+
+### 1. Task / Objective
+
+Implement expense creation and listing endpoints with centralized error handling.
+
+### 2. Prompt Given to Code0
+
 Read `DECISIONS.md` and implement the create and list expense endpoints, expense routes, centralized error handling, and 404 handling. Use the existing Expense model without modifying it.
 
-**What Code0 generated:**
+### 3. What Code0 Generated
+
 - `expenseController.js` – Create and list expense operations.
 - `expenseRoutes.js` – POST and GET routes.
 - `errorHandler.js` – Centralized handling for validation errors, CastErrors, malformed JSON, and unexpected errors.
 - Updated `app.js` to register expense routes, 404 handling, and error middleware.
 
-**Independent verification:**
+### 4. Independent Verification
+
 - Checked Express version (`5.3.0`).
 - Reviewed the controller to verify that only the five permitted fields are accepted.
 - Checked that error middleware is registered after routes.
@@ -80,23 +144,34 @@ Read `DECISIONS.md` and implement the create and list expense endpoints, expense
   6. Expense listing.
   7. Unknown route handling.
 
-**Outcome:**  
-All seven API tests passed. Valid expenses were created successfully, invalid inputs returned appropriate 400 responses, and unknown routes returned 404. The implementation was reviewed and verified independently.
+### 5. Outcome
 
-### Task 3: Get One, Update and Delete Expense Endpoints
+All seven API tests passed. Valid expenses were created successfully, invalid inputs returned appropriate 400 responses, and unknown routes returned 404.
 
-**Prompt given to Code0:**  
+---
+
+## Activity 4: Get One, Update and Delete Expense Endpoints
+
+### 1. Task / Objective
+
+Implement retrieving a single expense, updating an existing expense and deleting an expense.
+
+### 2. Prompt Given to Code0
+
 Read `DECISIONS.md` and implement GET by ID, PUT and DELETE endpoints using the existing Expense model and error handler. Do not modify existing handlers or create additional files.
 
-**What Code0 generated:**
-- Updated `expenseController.js` with:
-  - `getExpenseById` – retrieves an expense by ID.
-  - `updateExpense` – partially updates permitted fields.
-  - `deleteExpense` – deletes an expense by ID.
-- Updated `expenseRoutes.js` with GET, PUT and DELETE routes.
-- Updated `DECISIONS.md` to document partial PUT behavior and the DELETE response format.
+### 3. What Code0 Generated
 
-**Independent verification:**
+Updated `expenseController.js` with:
+
+- `getExpenseById` – Retrieves an expense by ID.
+- `updateExpense` – Partially updates permitted fields.
+- `deleteExpense` – Deletes an expense by ID.
+
+Updated `expenseRoutes.js` with GET, PUT and DELETE routes.
+
+### 4. Independent Verification
+
 - Reviewed the generated controller and route implementations.
 - Verified that only the five permitted fields can be updated.
 - Confirmed that `findByIdAndUpdate` uses `{ new: true, runValidators: true }`.
@@ -104,15 +179,24 @@ Read `DECISIONS.md` and implement GET by ID, PUT and DELETE endpoints using the 
 - Tested all eight required scenarios using Thunder Client, including an additional repeated DELETE test.
 - Checked the updated document in MongoDB Compass.
 
-**Outcome:**  
+### 5. Outcome
+
 All eight test cases and the repeated DELETE test passed. Partial updates preserved unchanged fields, invalid amounts and future dates were rejected, extra fields were ignored, and deleted expenses could no longer be retrieved.
 
-### Task: Implement filtering, search and pagination for expenses
+---
 
-**Prompt given to Code0:**
+## Activity 5: Filtering, Search and Pagination
+
+### 1. Task / Objective
+
+Extend the existing expense listing endpoint to support category filtering, date-range filtering, title search and pagination.
+
+### 2. Prompt Given to Code0
+
 Upgrade the existing `getExpenses` controller to support category filtering, date-range filtering, case-insensitive title search, and pagination. Validate query parameters, escape regex input, use the same filter for fetching and counting, sort by date and creation time, and return pagination metadata.
 
-**What Code0 generated:**
+### 3. What Code0 Generated
+
 - Updated `getExpenses` in `expenseController.js`.
 - Added category and date-range filtering.
 - Added case-insensitive title search with regex escaping.
@@ -120,7 +204,8 @@ Upgrade the existing `getExpenses` controller to support category filtering, dat
 - Added validation for invalid query parameters.
 - Used `Promise.all()` for the expense query and `countDocuments()`.
 
-**What I independently verified:**
+### 4. What I Independently Verified
+
 - Default pagination and custom page limits.
 - Empty results for pages beyond the last page.
 - Category filtering.
@@ -131,74 +216,130 @@ Upgrade the existing `getExpenses` controller to support category filtering, dat
 - Invalid category, dates, pagination values, reversed date ranges, and object-style query parameters.
 - Maximum pagination limit of 100.
 
-**Outcome:** All 12 test cases passed successfully. Filtering, search, pagination, and query validation work as expected.
+### 5. Outcome
 
-{
-  "success": true,
-  "data": {
-    "total": {
-      "count": 11,
-      "amount": 33180
-    },
-    "thisMonth": {
-      "month": "2026-12",
-      "count": 8,
-      "amount": 20080
-    },
-    "byCategory": [
-      {
-        "count": 2,
-        "category": "Rent",
-        "total": 24000
-      },
-      {
-        "count": 3,
-        "category": "Food",
-        "total": 3250
-      },
-      {
-        "count": 1,
-        "category": "Shopping",
-        "total": 2500
-      },
-      {
-        "count": 1,
-        "category": "Bills",
-        "total": 1800
-      },
-      {
-        "count": 1,
-        "category": "Other",
-        "total": 600
-      },
-      {
-        "count": 2,
-        "category": "Transport",
-        "total": 580
-      },
-      {
-        "count": 1,
-        "category": "Health",
-        "total": 450
-      }
-    ],
-    "byMonth": [
-      {
-        "count": 3,
-        "year": 2026,
-        "month": 11,
-        "total": 13100
-      },
-      {
-        "count": 8,
-        "year": 2026,
-        "month": 12,
-        "total": 20080
-      }
-    ]
-  }
-}
+All 12 test cases passed successfully. Filtering, search, pagination, and query validation work as expected.
 
+---
 
+## Activity 6: Expense Summary Aggregation
 
+### 1. Task / Objective
 
+Implement a summary endpoint using MongoDB aggregation to calculate all-time expenses, current-month expenses, category-wise spending and monthly spending.
+
+### 2. Prompt Given to Code0
+
+Implement `GET /api/expenses/summary` using separate MongoDB aggregation pipelines for:
+
+- All-time expense total and count.
+- Current-month expense total and count.
+- Category-wise totals and counts.
+- Monthly totals and counts.
+
+Use `Promise.all()` to execute the pipelines in parallel. Handle empty collections, round monetary values to two decimal places, and register the summary route before the dynamic `/:id` route.
+
+### 3. What Code0 Generated
+
+- Added `getExpenseSummary` to `expenseController.js`.
+- Created four separate aggregation pipelines.
+- Used `$match`, `$group`, `$sum`, `$sort` and `$project`.
+- Used `Promise.all()` for parallel aggregation execution.
+- Added default zero values and empty arrays for empty collections.
+- Registered `/summary` before `/:id` in `expenseRoutes.js`.
+
+### 4. What I Independently Verified
+
+Compared the summary response against independently calculated seed-data totals.
+
+**Original seed-data results:**
+
+- All-time total: ₹33,180 across 11 expenses.
+- December 2026 total: ₹20,080 across 8 expenses.
+- Category-wise totals:
+  - Rent: ₹24,000
+  - Food: ₹3,250
+  - Shopping: ₹2,500
+  - Bills: ₹1,800
+  - Other: ₹600
+  - Transport: ₹580
+  - Health: ₹450
+- Monthly totals:
+  - November 2026: ₹13,100 across 3 expenses.
+  - December 2026: ₹20,080 across 8 expenses.
+
+Also performed additional tests:
+
+1. Added a temporary ₹100 Food expense and verified that the relevant totals increased correctly.
+2. Deleted the temporary expense and verified that the original totals were restored.
+3. Emptied the MongoDB collection and confirmed that the endpoint returned zero totals and empty arrays.
+4. Restored the seed data using `node src/scripts/seed.js`.
+5. Verified that the original summary results were restored.
+
+### 5. Outcome
+
+The summary endpoint passed normal-data, data-modification and empty-collection tests. Aggregation results matched the independently calculated expected values.
+
+---
+
+## Activity 7: Backend Cleanup and Code Audit
+
+### 1. Task / Objective
+
+Review and clean every file under `server/src/` without changing existing API functionality or response formats.
+
+### 2. Prompt Given to Code0
+
+Review every file and subfolder inside `server/src/`.
+
+Perform a cleanup audit covering:
+
+- Unnecessary console statements.
+- Unused imports and variables.
+- Dead code and obsolete comments.
+- CommonJS consistency.
+- Route and middleware ordering.
+- Existing validation and error handling.
+
+Retain `scripts/testModel.js` and `scripts/seed.js` as standalone development utilities. Do not add dependencies, redesign the application or modify files outside `server/src/`.
+
+Run syntax checks on all JavaScript files after cleanup.
+
+### 3. What Code0 Changed
+
+- Removed redundant comments from startup, application, controller and route files.
+- Renamed unused error-middleware parameters.
+- Improved naming and formatting in `scripts/seed.js`.
+- Retained `models/Expense.js` without changes.
+- Retained `scripts/testModel.js` and `scripts/seed.js`.
+- Preserved existing API behavior and response formats.
+
+### 4. What I Independently Verified
+
+- Reviewed Code0's file-by-file cleanup summary.
+- Confirmed that all nine JavaScript files passed `node --check`.
+- Confirmed that both utility scripts were retained.
+- Confirmed that the scripts are standalone utilities and are not imported by server startup code.
+- Checked that route ordering and existing validation/error handling were preserved.
+
+### 5. Outcome
+
+The backend cleanup was completed successfully. All nine JavaScript files passed syntax checks, and no API behavior changes were intended.
+
+---
+
+## Overall Backend Development Status
+
+The backend implementation includes:
+
+- Express server and MongoDB connection.
+- Expense Mongoose model and schema validation.
+- Create, read, update and delete endpoints.
+- Category and date-range filtering.
+- Case-insensitive title search.
+- Pagination.
+- MongoDB aggregation-based spending summaries.
+- Centralized error handling.
+- Standalone model validation and database seeding scripts.
+
+All implemented backend endpoints and features were independently tested using Thunder Client, MongoDB Compass and standalone validation scripts.

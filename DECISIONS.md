@@ -31,13 +31,24 @@ The application focuses on expense management through CRUD operations, category-
 
 ### Out of Scope / Known Limitations
 
-The following features are excluded from the initial version:
+The following features and limitations apply to the initial version:
 
+**Out of Scope:**
 - User authentication and login.
 - Multiple user accounts.
 - Recurring expenses.
 - Receipt uploads.
 - Multi-currency support.
+
+**Technical Limitations:**
+
+1. **Timezone Handling:** Expense dates are stored as MongoDB Date values. The current-month summary uses UTC month boundaries, which may differ from the user's local calendar month in some timezones.
+
+2. **Partial PUT Updates:** The PUT endpoint supports partial updates. Only the fields included in the request are modified; omitted fields remain unchanged.
+
+3. **No Authentication:** The API does not implement authentication or authorization. Anyone who can access the backend API can view, create, update or delete expenses.
+
+4. **Summary Date Range:** The summary endpoint provides all-time totals, current-month totals, category-wise totals and monthly totals. It does not currently support custom date-range summaries.
 
 ## 3. Technology Stack
 
@@ -73,7 +84,9 @@ An index will be created on `{ date: -1 }` to improve the performance of date-ba
 
 ## 5. API Design
 
-Base URL: `/api`
+**Base URL:** `http://localhost:5000/api`
+
+### 5.1 API Endpoint Reference
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -83,26 +96,245 @@ Base URL: `/api`
 | PUT | `/expenses/:id` | Update an existing expense |
 | DELETE | `/expenses/:id` | Delete an expense |
 | GET | `/expenses/summary` | Retrieve total, category-wise and monthly spending summaries |
+| GET | `/health` | Check backend server health |
 
-### GET /expenses Query Parameters
+### 5.2 Create Expense
 
-- `category`: Filter by expense category.
-- `from`: Filter expenses from a specific date.
-- `to`: Filter expenses up to a specific date.
-- `search`: Search expenses by title.
-- `page`: Page number for pagination.
-- `limit`: Number of records per page.
+**Endpoint:** `POST /api/expenses`
 
-### API Response Expectations
+**Example Request:**
+```json
+{
+  "title": "Lunch",
+  "amount": 150,
+  "category": "Food",
+  "date": "2026-12-22",
+  "notes": "Lunch with friends"
+}
+```
 
-- POST returns HTTP 201 when an expense is created successfully.
-- Successful retrieval and update operations return HTTP 200.
-- Missing resources return HTTP 404.
-- Invalid input and invalid ObjectIds return HTTP 400.
-- **PUT behavior:** PUT performs a partial update. Only the fields provided in the request are updated; omitted fields remain unchanged.
-- **DELETE response:** Successful deletion returns HTTP 200 with `{ "success": true, "message": "Expense deleted" }`.
+**Example Response – HTTP 201:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "<expense_id>",
+    "title": "Lunch",
+    "amount": 150,
+    "category": "Food",
+    "date": "2026-12-22T00:00:00.000Z",
+    "notes": "Lunch with friends",
+    "createdAt": "<timestamp>",
+    "updatedAt": "<timestamp>",
+    "__v": 0
+  }
+}
+```
 
-### Route Registration
+### 5.3 Get Expenses
+
+**Endpoint:** `GET /api/expenses`
+
+Supports filtering, searching and pagination.
+
+**Query Parameters:**
+
+| Parameter | Description |
+|---|---|
+| `category` | Filter by expense category |
+| `from` | Start date (inclusive) |
+| `to` | End date (inclusive) |
+| `search` | Case-insensitive title search |
+| `page` | Page number (default: 1) |
+| `limit` | Records per page (default: 10, maximum: 100) |
+
+**Example Request:**
+
+`GET /api/expenses?category=Food&from=2026-12-01&to=2026-12-31&search=lunch&page=1&limit=10`
+
+**Example Response – HTTP 200:**
+```json
+{
+  "success": true,
+  "count": 1,
+  "total": 1,
+  "page": 1,
+  "limit": 10,
+  "totalPages": 1,
+  "data": [
+    {
+      "_id": "<expense_id>",
+      "title": "Lunch",
+      "amount": 150,
+      "category": "Food",
+      "date": "2026-12-22T00:00:00.000Z",
+      "notes": "Lunch with friends",
+      "createdAt": "<timestamp>",
+      "updatedAt": "<timestamp>",
+      "__v": 0
+    }
+  ]
+}
+```
+
+### 5.4 Get Expense by ID
+
+**Endpoint:** `GET /api/expenses/:id`
+
+**Example Request:**
+
+`GET /api/expenses/<expense_id>`
+
+**Example Response – HTTP 200:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "<expense_id>",
+    "title": "Lunch",
+    "amount": 150,
+    "category": "Food",
+    "date": "2026-12-22T00:00:00.000Z",
+    "notes": "Lunch with friends",
+    "createdAt": "<timestamp>",
+    "updatedAt": "<timestamp>",
+    "__v": 0
+  }
+}
+```
+
+### 5.5 Update Expense
+
+**Endpoint:** `PUT /api/expenses/:id`
+
+PUT performs a partial update. Only the fields provided in the request are updated; omitted fields remain unchanged.
+
+**Example Request:**
+```json
+{
+  "title": "Dinner",
+  "amount": 250
+}
+```
+
+**Example Response – HTTP 200:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "<expense_id>",
+    "title": "Dinner",
+    "amount": 250,
+    "category": "Food",
+    "date": "2026-12-22T00:00:00.000Z",
+    "notes": "Lunch with friends",
+    "createdAt": "<timestamp>",
+    "updatedAt": "<updated_timestamp>",
+    "__v": 0
+  }
+}
+```
+
+### 5.6 Delete Expense
+
+**Endpoint:** `DELETE /api/expenses/:id`
+
+**Example Request:**
+
+`DELETE /api/expenses/<expense_id>`
+
+**Example Response – HTTP 200:**
+```json
+{
+  "success": true,
+  "message": "Expense deleted"
+}
+```
+
+### 5.7 Get Expense Summary
+
+**Endpoint:** `GET /api/expenses/summary`
+
+Returns all-time spending, current-month spending, category-wise totals and monthly totals.
+
+**Example Request:**
+
+`GET /api/expenses/summary`
+
+**Example Response – HTTP 200:**
+```json
+{
+  "success": true,
+  "data": {
+    "total": {
+      "amount": 33180,
+      "count": 11
+    },
+    "thisMonth": {
+      "month": "2026-12",
+      "amount": 20080,
+      "count": 8
+    },
+    "byCategory": [
+      { "category": "Rent", "total": 24000, "count": 2 },
+      { "category": "Food", "total": 3250, "count": 3 },
+      { "category": "Shopping", "total": 2500, "count": 1 },
+      { "category": "Bills", "total": 1800, "count": 1 },
+      { "category": "Other", "total": 600, "count": 1 },
+      { "category": "Transport", "total": 580, "count": 2 },
+      { "category": "Health", "total": 450, "count": 1 }
+    ],
+    "byMonth": [
+      { "year": 2026, "month": 11, "total": 13100, "count": 3 },
+      { "year": 2026, "month": 12, "total": 20080, "count": 8 }
+    ]
+  }
+}
+```
+
+The summary values above represent the verified seed dataset and are illustrative; actual results depend on the database contents.
+
+### 5.8 Health Check
+
+**Endpoint:** `GET /api/health`
+
+**Example Request:**
+
+`GET /api/health`
+
+**Example Response – HTTP 200:**
+```json
+{
+  "status": "ok"
+}
+```
+
+### 5.9 API Error Responses
+
+All API errors follow a consistent response format.
+
+**Example – HTTP 400:**
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": [
+    "Amount must be greater than 0"
+  ]
+}
+```
+
+**Expected HTTP Status Codes:**
+
+| Status Code | Description |
+|---|---|
+| 200 | Successful retrieval, update or deletion |
+| 201 | Expense successfully created |
+| 400 | Validation errors, invalid ObjectIds or malformed JSON |
+| 404 | Requested resource or route not found |
+| 500 | Internal server error |
+
+### 5.10 Route Registration
 
 The `/expenses/summary` route must be registered before `/expenses/:id` to prevent Express from interpreting `summary` as an ID parameter.
 

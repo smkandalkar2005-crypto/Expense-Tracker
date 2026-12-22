@@ -8,7 +8,6 @@ const {
   getExpenseSummary,
 } = require("../controllers/expenseController");
 
-// Keep expense route paths relative to /api/expenses.
 const router = express.Router();
 
 router.post("/", createExpense);
