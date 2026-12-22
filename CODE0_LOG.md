@@ -343,3 +343,42 @@ The backend implementation includes:
 - Standalone model validation and database seeding scripts.
 
 All implemented backend endpoints and features were independently tested using Thunder Client, MongoDB Compass and standalone validation scripts.
+
+
+
+
+## Activity 8: Frontend API Integration and Expense List (Step 2.2)
+
+### Prompt Given to Code0
+
+Read `DECISIONS.md`. The backend API is complete and running at `http://localhost:5000/api`. Do not modify anything in `server/`.
+
+Create the following inside `client/src/`:
+
+1. `api/expenses.js` – Configure an Axios instance using `VITE_API_URL`, implement six API functions for expense CRUD and summary operations, and add a response interceptor for API error handling.
+2. `components/ExpenseList.jsx` – Create a presentational component supporting loading, error/retry, empty, and populated table states. Format amounts in INR and dates using UTC.
+3. `pages/Expenses.jsx` – Manage expenses, loading, and error state; fetch expenses on mount with a limit of 100.
+4. Update `App.jsx` to render the Expenses page and add readable CSS in `index.css`.
+
+Use functional components and hooks. Do not add a routing library or dependencies. Keep data fetching outside `ExpenseList`.
+
+### What Code0 Generated
+
+- Axios API module with six API functions and error interceptor.
+- Presentational ExpenseList component.
+- Expenses page with state management and API fetching.
+- Updated App.jsx and index.css.
+
+### Independent Review and Verification
+
+- Reviewed the separation of state management in `Expenses.jsx` and presentation in `ExpenseList.jsx`.
+- Verified populated, loading, error/retry, and empty states.
+- Verified INR formatting and UTC date display.
+- Confirmed that the API request reaches the backend.
+- Tested error handling by stopping the backend and retrying after restarting it.
+- Tested the empty state by temporarily dropping the MongoDB expenses collection.
+- No changes were required to the backend.
+
+### Outcome
+
+Code0 successfully implemented the requested frontend API integration and expense list. Manual acceptance tests passed, and both `npm run lint` and `npm run build` completed successfully.
