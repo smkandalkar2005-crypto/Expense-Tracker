@@ -99,6 +99,8 @@ Base URL: `/api`
 - Successful retrieval and update operations return HTTP 200.
 - Missing resources return HTTP 404.
 - Invalid input and invalid ObjectIds return HTTP 400.
+- **PUT behavior:** PUT performs a partial update. Only the fields provided in the request are updated; omitted fields remain unchanged.
+- **DELETE response:** Successful deletion returns HTTP 200 with `{ "success": true, "message": "Expense deleted" }`.
 
 ### Route Registration
 

@@ -26,3 +26,73 @@ exports.getExpenses = async (request, response, next) => {
     next(error);
   }
 };
+
+// Return a single expense or report when the ObjectId is valid but unmatched.
+exports.getExpenseById = async (request, response, next) => {
+  try {
+    const expense = await Expense.findById(request.params.id);
+
+    if (!expense) {
+      return response.status(404).json({
+        success: false,
+        message: "Expense not found",
+      });
+    }
+
+    response.status(200).json({ success: true, data: expense });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Update only fields supplied by the client and validate them against the schema.
+exports.updateExpense = async (request, response, next) => {
+  try {
+    const updates = {};
+    const allowedFields = ["title", "amount", "category", "date", "notes"];
+
+    allowedFields.forEach((field) => {
+      if (Object.prototype.hasOwnProperty.call(request.body, field)) {
+        updates[field] = request.body[field];
+      }
+    });
+
+    const expense = await Expense.findByIdAndUpdate(
+      request.params.id,
+      updates,
+      { new: true, runValidators: true }
+    );
+
+    if (!expense) {
+      return response.status(404).json({
+        success: false,
+        message: "Expense not found",
+      });
+    }
+
+    response.status(200).json({ success: true, data: expense });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Delete an existing expense by id.
+exports.deleteExpense = async (request, response, next) => {
+  try {
+    const expense = await Expense.findByIdAndDelete(request.params.id);
+
+    if (!expense) {
+      return response.status(404).json({
+        success: false,
+        message: "Expense not found",
+      });
+    }
+
+    response.status(200).json({
+      success: true,
+      message: "Expense deleted",
+    });
+  } catch (error) {
+    next(error);
+  }
+};

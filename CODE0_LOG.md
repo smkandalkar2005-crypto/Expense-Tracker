@@ -83,3 +83,27 @@ Read `DECISIONS.md` and implement the create and list expense endpoints, expense
 **Outcome:**  
 All seven API tests passed. Valid expenses were created successfully, invalid inputs returned appropriate 400 responses, and unknown routes returned 404. The implementation was reviewed and verified independently.
 
+### Task 3: Get One, Update and Delete Expense Endpoints
+
+**Prompt given to Code0:**  
+Read `DECISIONS.md` and implement GET by ID, PUT and DELETE endpoints using the existing Expense model and error handler. Do not modify existing handlers or create additional files.
+
+**What Code0 generated:**
+- Updated `expenseController.js` with:
+  - `getExpenseById` – retrieves an expense by ID.
+  - `updateExpense` – partially updates permitted fields.
+  - `deleteExpense` – deletes an expense by ID.
+- Updated `expenseRoutes.js` with GET, PUT and DELETE routes.
+- Updated `DECISIONS.md` to document partial PUT behavior and the DELETE response format.
+
+**Independent verification:**
+- Reviewed the generated controller and route implementations.
+- Verified that only the five permitted fields can be updated.
+- Confirmed that `findByIdAndUpdate` uses `{ new: true, runValidators: true }`.
+- Verified invalid ObjectIds return 400 and nonexistent expenses return 404.
+- Tested all eight required scenarios using Thunder Client, including an additional repeated DELETE test.
+- Checked the updated document in MongoDB Compass.
+
+**Outcome:**  
+All eight test cases and the repeated DELETE test passed. Partial updates preserved unchanged fields, invalid amounts and future dates were rejected, extra fields were ignored, and deleted expenses could no longer be retrieved.
+
