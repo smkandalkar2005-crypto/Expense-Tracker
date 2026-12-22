@@ -1,7 +1,5 @@
 ## Activity 1: Express Server Foundation
 
-**Date:** 22 December 2026
-
 ### 1. Task / Objective
 Set up the initial Express backend foundation for the Expense Tracker application, including MongoDB connectivity, Express configuration, and a health-check endpoint.
 
@@ -57,3 +55,31 @@ No changes to the generated application code were required.
 ### 6. Outcome
 
 Successfully established the Express backend foundation with a working local MongoDB connection and health-check endpoint. The application is ready for the next development phase: creating the Expense Mongoose model.
+
+### Task 2: Create and List Expense Endpoints with Error Handling
+
+**Prompt given to Code0:**  
+Read `DECISIONS.md` and implement the create and list expense endpoints, expense routes, centralized error handling, and 404 handling. Use the existing Expense model without modifying it.
+
+**What Code0 generated:**
+- `expenseController.js` – Create and list expense operations.
+- `expenseRoutes.js` – POST and GET routes.
+- `errorHandler.js` – Centralized handling for validation errors, CastErrors, malformed JSON, and unexpected errors.
+- Updated `app.js` to register expense routes, 404 handling, and error middleware.
+
+**Independent verification:**
+- Checked Express version (`5.3.0`).
+- Reviewed the controller to verify that only the five permitted fields are accepted.
+- Checked that error middleware is registered after routes.
+- Used Thunder Client to test all seven scenarios:
+  1. Valid expense creation.
+  2. Negative amount rejection.
+  3. Invalid numeric amount rejection.
+  4. Invalid category rejection.
+  5. Malformed JSON rejection.
+  6. Expense listing.
+  7. Unknown route handling.
+
+**Outcome:**  
+All seven API tests passed. Valid expenses were created successfully, invalid inputs returned appropriate 400 responses, and unknown routes returned 404. The implementation was reviewed and verified independently.
+
