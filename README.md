@@ -20,7 +20,7 @@ A full-stack MERN application for recording, managing, filtering, and reviewing 
 |---|---|
 | Frontend | React, Vite |
 | Backend | Node.js, Express.js |
-| Database | MongoDB |
+| Database | MongoDB Community Server (local) |
 | ODM | Mongoose |
 | API requests | Axios |
 | Backend testing | Jest, Supertest, mongodb-memory-server |
@@ -33,7 +33,7 @@ The application has two separate packages:
 
 - `client/` contains the React interface and communicates with the backend through Axios.
 - `server/` contains the Express REST API, request validation, controllers, and Mongoose model.
-- MongoDB stores expense records.
+- MongoDB stores expense records in the `expense_tracker` database.
 - The frontend sends HTTP requests to the backend under `/api`; the backend reads and writes data through Mongoose.
 
 ```text
@@ -75,7 +75,13 @@ Expense-Tracker/
 │   ├── .env.example
 │   └── package.json
 ├── docs/
-│   └── screenshots/
+│   ├── dashboard.png
+│   ├── expense-list.png
+│   ├── add-expense.png
+│   ├── validation-error.png
+│   ├── filters.png
+│   ├── test1 (1).png
+│   └── test1 (2).png
 ├── CODE0_LOG.md
 ├── DECISIONS.md
 └── README.md
@@ -83,37 +89,50 @@ Expense-Tracker/
 
 ## Prerequisites
 
-- Node.js (use Node.js 24 or a compatible version supported by the installed Vite release).
+- Node.js 24 or a compatible version supported by the installed Vite release.
 - npm (included with Node.js).
-- MongoDB Community Server running locally, or a MongoDB connection URI.
+- MongoDB Community Server running locally.
 
 Check your installations:
 
 ```bash
 node --version
 npm --version
+mongod --version
 ```
+
+> The application uses a local MongoDB server by default. MongoDB Compass is optional; it can be used to inspect the database, but it is not required to run the application.
 
 ## Setup and Run
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/smkandalkar2005-crypto/expense-tracker.git
-cd expense-tracker
+git clone https://github.com/smkandalkar2005-crypto/Expense-Tracker.git
+cd Expense-Tracker
 ```
 
 ### 2. Start MongoDB
 
-Make sure your MongoDB server is running and that the connection URI is reachable.
+Install MongoDB Community Server if it is not already installed. Start the MongoDB service before starting the backend.
 
-The default local database URI used in this project is:
+On Windows, if MongoDB was installed as a Windows service, open PowerShell as Administrator and run:
+
+```powershell
+Start-Service MongoDB
+```
+
+If the service is not registered, start the MongoDB server using the `mongod` command and the data directory configured during installation.
+
+The application uses this local connection URI:
 
 ```text
 mongodb://127.0.0.1:27017/expense_tracker
 ```
 
-### 3. Configure the backend
+Mongoose connects to the local MongoDB server and uses `expense_tracker` as the database name. The database and collections are created by MongoDB when the application first writes data.
+
+### 3. Configure and start the backend
 
 Open a terminal in the project root:
 
@@ -122,7 +141,7 @@ cd server
 npm install
 ```
 
-Create a `.env` file by copying `.env.example`.
+Create a `.env` file from `.env.example`.
 
 **Windows PowerShell:**
 
@@ -149,13 +168,11 @@ Start the backend:
 npm run dev
 ```
 
-If the project does not define a `dev` script, use the start script shown in `server/package.json` (for example, `npm start`).
-
 The API will be available at `http://localhost:5000/api`.
 
 Check the health endpoint at `http://localhost:5000/api/health`.
 
-### 4. Configure the frontend
+### 4. Configure and start the frontend
 
 Open a second terminal in the project root:
 
@@ -193,6 +210,24 @@ npm run dev
 Open the local URL printed by Vite, usually `http://localhost:5173`.
 
 Keep MongoDB and both development servers running while using the application.
+
+## Using MongoDB Atlas (Optional)
+
+The default configuration uses MongoDB Community Server on the local machine. If you prefer a cloud-hosted database, you can use MongoDB Atlas instead:
+
+1. Create an Atlas cluster and a database user.
+2. Add the IP address of the machine running the backend to the Atlas Network Access list.
+3. Copy the Node.js driver connection string from the Atlas **Connect → Drivers** screen.
+4. Replace the local `MONGO_URI` value in `server/.env` with the Atlas URI. Include the database name `expense_tracker` in the URI path.
+5. URL-encode special characters in the database user's password when required.
+
+Example format (replace the placeholders with your own values):
+
+```env
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster-host>/expense_tracker?retryWrites=true&w=majority
+```
+
+Do not commit the Atlas connection string, database username, or password. Atlas requires an internet connection and correct network access configuration. The Atlas option is documented as an alternative; the default project configuration and local development workflow use MongoDB Community Server.
 
 ## API Endpoints
 
@@ -237,19 +272,17 @@ The API returns `400` for invalid input or invalid IDs, `404` when a requested e
 
 ## Screenshots
 
-The screenshots are stored in `docs/screenshots/`.
+The screenshots are stored directly in the `docs/` directory.
 
 | Screenshot | What it shows |
 |---|---|
-| `dashboard.png` | Dashboard summary cards, category breakdown, and monthly spending |
-| `expense-list.png` | Expense records |
-| `add-expense.png` | Add expense form |
-| `validation-error.png` | Form validation feedback |
-| `filters.png` | Category/date filters and title search |
-| `tests-passing-1.png` | Automated API test output (part 1) |
-| `tests-passing-2.png` | Automated API test output (part 2) |
-
-> If your screenshot folder or filenames differ, update the paths and names in this table to match the committed files.
+| `docs/dashboard.png` | Dashboard summary cards, category breakdown, and monthly spending |
+| `docs/expense-list.png` | Expense records |
+| `docs/add-expense.png` | Add expense form |
+| `docs/validation-error.png` | Form validation feedback |
+| `docs/filters.png` | Category/date filters and title search |
+| `docs/test1 (1).png` | Automated API test output |
+| `docs/test1 (2).png` | Automated API test output |
 
 ## Testing and Quality Checks
 
@@ -261,7 +294,9 @@ From the `server/` directory:
 npm test
 ```
 
-The project test suite contains 36 API tests and uses an in-memory MongoDB instance for test isolation. The recorded completed run passed all 36 tests.
+The backend test suite contains 36 API tests and uses `mongodb-memory-server` to start an isolated, temporary MongoDB instance for testing. A separate local MongoDB Community Server installation is therefore not required to run the automated backend test suite.
+
+The recorded completed run passed all 36 tests.
 
 ### Frontend lint and production build
 
@@ -276,7 +311,7 @@ Both commands passed during the recorded frontend verification.
 
 ### Manual testing
 
-Manual testing covered the main create/edit/delete workflow, input boundaries, validation, filtering, rapid filter changes, responsive layout, and dashboard updates. The test notes and screenshots are included in the repository.
+Manual testing covered the main create/edit/delete workflow, input boundaries, validation, filtering, rapid filter changes, responsive layout, and dashboard updates. The test screenshots are included in `docs/`.
 
 ## Known Limitations
 
@@ -285,7 +320,7 @@ Manual testing covered the main create/edit/delete workflow, input boundaries, v
 - Recurring expenses are not supported.
 - Receipt or document uploads are not supported.
 - Multi-currency support is not included; amounts are displayed in INR.
-- The application expects a reachable MongoDB database.
+- The application requires a reachable MongoDB database when running normally. The default configuration expects MongoDB Community Server on the local machine; MongoDB Atlas can be configured as an alternative.
 - Entering an amount in scientific notation (for example, `2e3`) is accepted by the current numeric input handling and is interpreted as its numeric value.
 
 ## AI Development Experience
