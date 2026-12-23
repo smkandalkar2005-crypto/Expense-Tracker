@@ -14,7 +14,25 @@ exports.createExpense = async (request, response, next) => {
 exports.getExpenses = async (request, response, next) => {
   try {
     const query = request.query;
+    const allowedQueryParams = [
+      "category",
+      "from",
+      "to",
+      "search",
+      "page",
+      "limit",
+    ];
 
+    const unknownParams = Object.keys(query).filter(
+      (key) => !allowedQueryParams.includes(key)
+    );
+
+    if (unknownParams.length > 0) {
+      return response.status(400).json({
+        success: false,
+        message: `Unknown query parameter: ${unknownParams[0]}`,
+      });
+    }
     for (const value of Object.values(query)) {
       if (typeof value !== "string") {
         return response.status(400).json({
