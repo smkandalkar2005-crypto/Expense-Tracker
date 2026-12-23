@@ -1,496 +1,329 @@
-# Code0 Development Log – Expense Tracker
+# Code0 Development Log
+
+This document records the prompts given to Code0 during the development of the Expense Tracker, the code or functionality generated, and any issues encountered after implementation.
+
+Repeated submissions of the same prompt due to connectivity or authentication problems are counted as one activity.
+
+---
 
 ## Activity 1: Express Server Foundation
 
-### 1. Task / Objective
-Set up the initial Express backend foundation for the Expense Tracker application, including MongoDB connectivity, Express configuration, and a health-check endpoint.
+**Prompt given:** Set up the Express server foundation inside `server/src/`. Create the MongoDB connection module, Express application, health-check endpoint and server startup file using CommonJS.
 
-### 2. Prompt Given to Code0
+**What Code0 generated:**
+- `server/src/config/db.js`
+- `server/src/app.js`
+- `server/src/server.js`
 
-```text
-I'm building an Expense Tracker with the MERN stack. Please read DECISIONS.md
-in the project root first, since it defines the architecture.
+Implemented MongoDB connection using Mongoose, Express middleware, CORS, the health endpoint and server startup.
 
-Task: set up the Express server foundation in server/src/ only. Create:
-- config/db.js: a function that connects to MongoDB with mongoose using
-  process.env.MONGO_URI, logs "MongoDB connected" on success, and exits the
-  process with an error message on failure.
-- app.js: creates the Express app, adds express.json() and cors(), adds
-  GET /api/health returning { status: "ok" }, and exports the app (does NOT
-  call listen).
-- server.js: loads dotenv, connects to the DB, then calls app.listen on
-  process.env.PORT (default 5000).
+**Errors after prompt:** No major implementation errors reported.
 
-Constraints:
-- Use CommonJS (require / module.exports).
-- Do not create the Expense model, routes, controllers or any other files yet.
-- Keep the code simple, with short comments explaining why each part exists.
-- After writing the code, explain in a few lines how server.js, app.js and
-  db.js work together.
-```
-
-### 3. What Code0 Generated
-
-Code0 read `DECISIONS.md` and created the following three files:
-
-- `server/src/config/db.js` – Establishes the MongoDB connection using Mongoose and handles connection errors.
-- `server/src/app.js` – Configures Express middleware, enables CORS and JSON parsing, and defines the `/api/health` endpoint.
-- `server/src/server.js` – Loads environment variables, connects to MongoDB, and starts the Express server on the configured port.
-
-Code0 also explained how the three files work together.
-
-### 4. What I Independently Verified
-
-- Reviewed the generated code against the project architecture in `DECISIONS.md`.
-- Checked JavaScript syntax for all three files.
-- Ran `npm run dev` and verified that the backend connected successfully to the local MongoDB database.
-- Opened `http://localhost:5000/api/health` and confirmed that it returned `{ "status": "ok" }`.
-- Verified that `server/.env` is ignored by Git.
-- Confirmed that only the requested backend foundation files were created.
-
-### 5. Issues / Changes
-
-During the initial syntax verification, Code0 executed the commands from the wrong working directory, resulting in file-not-found errors. It corrected the working directory and reran the checks successfully.
-
-No changes to the generated application code were required.
-
-### 6. Outcome
-
-Successfully established the Express backend foundation with a working local MongoDB connection and health-check endpoint.
+**Outcome:** Backend foundation created and syntax checked.
 
 ---
 
-## Activity 2: Expense Model Creation and Validation Review
+## Activity 2: Create/List APIs and Centralized Error Handling
 
-### 1. Task / Objective
+**Prompt given:** Implement POST and GET expense endpoints, expense routes, centralized error handling and a standard 404 response. Only allow the specified expense fields when creating records.
 
-Create the Mongoose Expense model with appropriate fields, schema validation, automatic timestamps and a database index.
+**What Code0 generated:**
+- `server/src/controllers/expenseController.js`
+- `server/src/routes/expenseRoutes.js`
+- `server/src/middleware/errorHandler.js`
+- Updates to `server/src/app.js`
 
-### 2. What I Implemented
+Implemented expense creation and listing, field whitelisting, Mongoose validation error handling, CastError handling, malformed JSON handling and unknown-route handling.
 
-Created `server/src/models/Expense.js` with the following fields:
+**Errors after prompt:** No major implementation errors reported.
 
-- `title`: Required, trimmed, 2–100 characters.
-- `amount`: Required, greater than zero, maximum 10,000,000.
-- `category`: Required, restricted to seven predefined categories.
-- `date`: Required, defaults to the current date and cannot be in the future.
-- `notes`: Optional, maximum 300 characters.
-- `createdAt` and `updatedAt`: Automatically generated using Mongoose timestamps.
-
-Added a descending index on the `date` field.
-
-### 3. Code0 Review
-
-Asked Code0 to review the model implementation for validation correctness and potential issues.
-
-Code0 identified:
-- The difference between minimum amount validation and a custom greater-than-zero validator.
-- The need to enable `runValidators: true` when updating documents using `findByIdAndUpdate`.
-
-The amount validation was implemented using a custom validator checking `value > 0`. The date validation was retained to allow expenses dated today while rejecting future calendar dates.
-
-### 4. What I Independently Verified
-
-Created and executed `server/src/scripts/testModel.js` using Mongoose validation.
-
-Tested nine cases:
-
-1. Valid expense.
-2. Title shorter than two characters.
-3. Zero amount.
-4. Negative amount.
-5. Amount exceeding the maximum.
-6. Invalid category.
-7. Future date.
-8. Today's date.
-9. Notes exceeding 300 characters.
-
-All nine cases produced the expected results.
-
-### 5. Outcome
-
-The Expense model was implemented, reviewed and independently tested. All nine validation scenarios passed.
+**Outcome:** Create and list endpoints implemented.
 
 ---
 
-## Activity 3: Create and List Expense Endpoints with Error Handling
+## Activity 3: Get, Update and Delete Expense APIs
 
-### 1. Task / Objective
+**Prompt given:** Add GET by ID, PUT update and DELETE endpoints. Validate ObjectIds, return 404 for missing expenses, ignore unknown fields and enable update validators.
 
-Implement expense creation and listing endpoints with centralized error handling.
+**What Code0 generated:**
+- Updated `server/src/controllers/expenseController.js`
+- Updated `server/src/routes/expenseRoutes.js`
 
-### 2. Prompt Given to Code0
+Implemented individual expense retrieval, partial updates and deletion.
 
-Read `DECISIONS.md` and implement the create and list expense endpoints, expense routes, centralized error handling, and 404 handling. Use the existing Expense model without modifying it.
+**Errors after prompt:** No major implementation errors reported.
 
-### 3. What Code0 Generated
-
-- `expenseController.js` – Create and list expense operations.
-- `expenseRoutes.js` – POST and GET routes.
-- `errorHandler.js` – Centralized handling for validation errors, CastErrors, malformed JSON, and unexpected errors.
-- Updated `app.js` to register expense routes, 404 handling, and error middleware.
-
-### 4. Independent Verification
-
-- Checked Express version (`5.3.0`).
-- Reviewed the controller to verify that only the five permitted fields are accepted.
-- Checked that error middleware is registered after routes.
-- Used Thunder Client to test all seven scenarios:
-  1. Valid expense creation.
-  2. Negative amount rejection.
-  3. Invalid numeric amount rejection.
-  4. Invalid category rejection.
-  5. Malformed JSON rejection.
-  6. Expense listing.
-  7. Unknown route handling.
-
-### 5. Outcome
-
-All seven API tests passed. Valid expenses were created successfully, invalid inputs returned appropriate 400 responses, and unknown routes returned 404.
+**Outcome:** Backend CRUD functionality completed.
 
 ---
 
-## Activity 4: Get One, Update and Delete Expense Endpoints
+## Activity 4: Backend Filtering, Search and Pagination
 
-### 1. Task / Objective
+**Prompt given:** Upgrade the GET expenses endpoint to support category filtering, inclusive date ranges, case-insensitive title search, pagination and appropriate validation.
 
-Implement retrieving a single expense, updating an existing expense and deleting an expense.
+**What Code0 generated:**
+- Updated `server/src/controllers/expenseController.js`
 
-### 2. Prompt Given to Code0
+Implemented:
+- Category filtering using the model's enum.
+- Date-range filtering.
+- Escaped regular-expression title search.
+- Pagination with a maximum limit of 100.
+- Sorting by date and creation time.
+- Matching total count and pagination metadata.
 
-Read `DECISIONS.md` and implement GET by ID, PUT and DELETE endpoints using the existing Expense model and error handler. Do not modify existing handlers or create additional files.
+**Errors after prompt:** No major implementation error reported during initial implementation.
 
-### 3. What Code0 Generated
-
-Updated `expenseController.js` with:
-
-- `getExpenseById` – Retrieves an expense by ID.
-- `updateExpense` – Partially updates permitted fields.
-- `deleteExpense` – Deletes an expense by ID.
-
-Updated `expenseRoutes.js` with GET, PUT and DELETE routes.
-
-### 4. Independent Verification
-
-- Reviewed the generated controller and route implementations.
-- Verified that only the five permitted fields can be updated.
-- Confirmed that `findByIdAndUpdate` uses `{ new: true, runValidators: true }`.
-- Verified invalid ObjectIds return 400 and nonexistent expenses return 404.
-- Tested all eight required scenarios using Thunder Client, including an additional repeated DELETE test.
-- Checked the updated document in MongoDB Compass.
-
-### 5. Outcome
-
-All eight test cases and the repeated DELETE test passed. Partial updates preserved unchanged fields, invalid amounts and future dates were rejected, extra fields were ignored, and deleted expenses could no longer be retrieved.
+**Outcome:** Backend filtering, search and pagination implemented and manually verified.
 
 ---
 
-## Activity 5: Filtering, Search and Pagination
+## Activity 5: Expense Summary Aggregation
 
-### 1. Task / Objective
+**Prompt given:** Add GET `/api/expenses/summary` using separate MongoDB aggregation pipelines for all-time totals, current-month totals, category totals and monthly totals.
 
-Extend the existing expense listing endpoint to support category filtering, date-range filtering, title search and pagination.
+**What Code0 generated:**
+- Updated `server/src/controllers/expenseController.js`
+- Updated `server/src/routes/expenseRoutes.js`
 
-### 2. Prompt Given to Code0
+Implemented four aggregation pipelines using `Promise.all`, rounded monetary totals and empty-data fallbacks.
 
-Upgrade the existing `getExpenses` controller to support category filtering, date-range filtering, case-insensitive title search, and pagination. Validate query parameters, escape regex input, use the same filter for fetching and counting, sort by date and creation time, and return pagination metadata.
+**Errors after prompt:** During implementation, the current-month aggregation response needed a correction to include the required `YYYY-MM` month label.
 
-### 3. What Code0 Generated
+**Correction:** Code0 updated the aggregation response before final verification.
 
-- Updated `getExpenses` in `expenseController.js`.
-- Added category and date-range filtering.
-- Added case-insensitive title search with regex escaping.
-- Added pagination with default values and a maximum limit of 100.
-- Added validation for invalid query parameters.
-- Used `Promise.all()` for the expense query and `countDocuments()`.
+**Outcome:** Summary endpoint implemented and verified.
 
-### 4. What I Independently Verified
-
-- Default pagination and custom page limits.
-- Empty results for pages beyond the last page.
-- Category filtering.
-- Inclusive date-range filtering.
-- Combined category and date filters.
-- Case-insensitive search.
-- Regex special-character handling.
-- Invalid category, dates, pagination values, reversed date ranges, and object-style query parameters.
-- Maximum pagination limit of 100.
-
-### 5. Outcome
-
-All 12 test cases passed successfully. Filtering, search, pagination, and query validation work as expected.
+*Note: The same summary prompt was submitted again during a connectivity/session issue. It is counted as one activity.*
 
 ---
 
-## Activity 6: Expense Summary Aggregation
+## Activity 6: Backend Cleanup Audit
 
-### 1. Task / Objective
+**Prompt given:** Review every file inside `server/src/` and perform a cleanup audit without changing existing API behavior.
 
-Implement a summary endpoint using MongoDB aggregation to calculate all-time expenses, current-month expenses, category-wise spending and monthly spending.
+**What Code0 generated or modified:**
+- `server/src/server.js`
+- `server/src/app.js`
+- `server/src/config/db.js`
+- `server/src/controllers/expenseController.js`
+- `server/src/routes/expenseRoutes.js`
+- `server/src/middleware/errorHandler.js`
+- `server/src/scripts/seed.js`
 
-### 2. Prompt Given to Code0
+Removed redundant comments, renamed unused middleware parameters and improved script formatting.
 
-Implement `GET /api/expenses/summary` using separate MongoDB aggregation pipelines for:
+The Expense model and standalone validation script were retained.
 
-- All-time expense total and count.
-- Current-month expense total and count.
-- Category-wise totals and counts.
-- Monthly totals and counts.
+**Errors after prompt:** No API behavior regressions were reported.
 
-Use `Promise.all()` to execute the pipelines in parallel. Handle empty collections, round monetary values to two decimal places, and register the summary route before the dynamic `/:id` route.
-
-### 3. What Code0 Generated
-
-- Added `getExpenseSummary` to `expenseController.js`.
-- Created four separate aggregation pipelines.
-- Used `$match`, `$group`, `$sum`, `$sort` and `$project`.
-- Used `Promise.all()` for parallel aggregation execution.
-- Added default zero values and empty arrays for empty collections.
-- Registered `/summary` before `/:id` in `expenseRoutes.js`.
-
-### 4. What I Independently Verified
-
-Compared the summary response against independently calculated seed-data totals.
-
-**Original seed-data results:**
-
-- All-time total: ₹33,180 across 11 expenses.
-- December 2026 total: ₹20,080 across 8 expenses.
-- Category-wise totals:
-  - Rent: ₹24,000
-  - Food: ₹3,250
-  - Shopping: ₹2,500
-  - Bills: ₹1,800
-  - Other: ₹600
-  - Transport: ₹580
-  - Health: ₹450
-- Monthly totals:
-  - November 2026: ₹13,100 across 3 expenses.
-  - December 2026: ₹20,080 across 8 expenses.
-
-Also performed additional tests:
-
-1. Added a temporary ₹100 Food expense and verified that the relevant totals increased correctly.
-2. Deleted the temporary expense and verified that the original totals were restored.
-3. Emptied the MongoDB collection and confirmed that the endpoint returned zero totals and empty arrays.
-4. Restored the seed data using `node src/scripts/seed.js`.
-5. Verified that the original summary results were restored.
-
-### 5. Outcome
-
-The summary endpoint passed normal-data, data-modification and empty-collection tests. Aggregation results matched the independently calculated expected values.
+**Outcome:** Backend cleanup completed. Syntax checks passed for all nine JavaScript files.
 
 ---
 
-## Activity 7: Backend Cleanup and Code Audit
+## Activity 7: Frontend API Integration and Expense List
 
-### 1. Task / Objective
+**Prompt given:** Create the Axios API service, expense list component and Expenses page. Add loading, error, retry, empty and populated states. Use Indian currency formatting and UTC date formatting.
 
-Review and clean every file under `server/src/` without changing existing API functionality or response formats.
-
-### 2. Prompt Given to Code0
-
-Review every file and subfolder inside `server/src/`.
-
-Perform a cleanup audit covering:
-
-- Unnecessary console statements.
-- Unused imports and variables.
-- Dead code and obsolete comments.
-- CommonJS consistency.
-- Route and middleware ordering.
-- Existing validation and error handling.
-
-Retain `scripts/testModel.js` and `scripts/seed.js` as standalone development utilities. Do not add dependencies, redesign the application or modify files outside `server/src/`.
-
-Run syntax checks on all JavaScript files after cleanup.
-
-### 3. What Code0 Changed
-
-- Removed redundant comments from startup, application, controller and route files.
-- Renamed unused error-middleware parameters.
-- Improved naming and formatting in `scripts/seed.js`.
-- Retained `models/Expense.js` without changes.
-- Retained `scripts/testModel.js` and `scripts/seed.js`.
-- Preserved existing API behavior and response formats.
-
-### 4. What I Independently Verified
-
-- Reviewed Code0's file-by-file cleanup summary.
-- Confirmed that all nine JavaScript files passed `node --check`.
-- Confirmed that both utility scripts were retained.
-- Confirmed that the scripts are standalone utilities and are not imported by server startup code.
-- Checked that route ordering and existing validation/error handling were preserved.
-
-### 5. Outcome
-
-The backend cleanup was completed successfully. All nine JavaScript files passed syntax checks, and no API behavior changes were intended.
-
----
-
-## Overall Backend Development Status
-
-The backend implementation includes:
-
-- Express server and MongoDB connection.
-- Expense Mongoose model and schema validation.
-- Create, read, update and delete endpoints.
-- Category and date-range filtering.
-- Case-insensitive title search.
-- Pagination.
-- MongoDB aggregation-based spending summaries.
-- Centralized error handling.
-- Standalone model validation and database seeding scripts.
-
-All implemented backend endpoints and features were independently tested using Thunder Client, MongoDB Compass and standalone validation scripts.
-
-
-
-
-## Activity 8: Frontend API Integration and Expense List (Step 2.2)
-
-### Prompt Given to Code0
-
-Read `DECISIONS.md`. The backend API is complete and running at `http://localhost:5000/api`. Do not modify anything in `server/`.
-
-Create the following inside `client/src/`:
-
-1. `api/expenses.js` – Configure an Axios instance using `VITE_API_URL`, implement six API functions for expense CRUD and summary operations, and add a response interceptor for API error handling.
-2. `components/ExpenseList.jsx` – Create a presentational component supporting loading, error/retry, empty, and populated table states. Format amounts in INR and dates using UTC.
-3. `pages/Expenses.jsx` – Manage expenses, loading, and error state; fetch expenses on mount with a limit of 100.
-4. Update `App.jsx` to render the Expenses page and add readable CSS in `index.css`.
-
-Use functional components and hooks. Do not add a routing library or dependencies. Keep data fetching outside `ExpenseList`.
-
-### What Code0 Generated
-
-- Axios API module with six API functions and error interceptor.
-- Presentational ExpenseList component.
-- Expenses page with state management and API fetching.
-- Updated App.jsx and index.css.
-
-### Independent Review and Verification
-
-- Reviewed the separation of state management in `Expenses.jsx` and presentation in `ExpenseList.jsx`.
-- Verified populated, loading, error/retry, and empty states.
-- Verified INR formatting and UTC date display.
-- Confirmed that the API request reaches the backend.
-- Tested error handling by stopping the backend and retrying after restarting it.
-- Tested the empty state by temporarily dropping the MongoDB expenses collection.
-- No changes were required to the backend.
-
-### Outcome
-
-Code0 successfully implemented the requested frontend API integration and expense list. Manual acceptance tests passed, and both `npm run lint` and `npm run build` completed successfully.
-
-
-### Activity 9: Add and Edit Expense Form (Step 2.3)
-
-**Prompt given to Code0:**
-
-Implement a reusable `ExpenseForm.jsx` component supporting both adding and editing expenses.
-
-Requirements:
-- Include controlled fields for title, amount, category, date, and notes.
-- Implement client-side validation matching the backend validation rules.
-- Use the seven supported expense categories.
-- Prevent future dates and calculate today's date using local date parts.
-- Support both Add Expense and Edit Expense modes.
-- Display API validation errors and normal submission errors above the form.
-- Preserve entered values when submission fails.
-- Disable submission while a request is in progress.
-- Integrate the form with `Expenses.jsx` and existing expense API functions.
-- Add Edit buttons to the expense list.
-- Support cancelling edit mode.
-- After successful creation or update, refresh the expense list and return to Add Expense mode.
-- Display a success message that disappears after three seconds.
-- Use React hooks, existing dependencies, and existing project structure.
-- Do not modify backend files or install additional packages.
-
-**Code0-generated files:**
-- `client/src/components/ExpenseForm.jsx`
+**What Code0 generated:**
+- `client/src/api/expenses.js`
 - `client/src/components/ExpenseList.jsx`
 - `client/src/pages/Expenses.jsx`
-- `client/src/index.css`
+- Updated `client/src/App.jsx`
+- Updated `client/src/index.css`
 
-**Outcome:** Code0 implemented the reusable add/edit form, validation, expense-list editing controls, and page integration.
+Implemented API functions for expense operations, response error normalization and the initial expense-list interface.
 
+**Errors after prompt:** Initial ESLint checks identified two React/JavaScript issues involving an unnecessary initial assignment and synchronous state setup.
 
-Update `CODE0_LOG.md` with the Step 2.4 activity.
+**Correction:** Code0 adjusted the implementation and reran lint and production build.
 
-Add a new activity documenting only:
+**Outcome:** Frontend API integration and expense list completed. Lint and build passed.
 
-1. The exact prompt/task given to Code0 for implementing expense deletion with confirmation.
-2. What Code0 generated or modified:
-   - `client/src/components/ExpenseList.jsx`
-   - `client/src/pages/Expenses.jsx`
-   - Delete button with confirmation using `window.confirm`.
-   - Per-row button disabling during deletion.
-   - Success and error handling, including 404 handling and list refresh.
-   - Resetting the form when the currently edited expense is deleted.
+*Note: The same prompt was submitted more than once because of Code0 connectivity and authentication issues. Duplicate submissions are counted as one activity.*
 
-Do not include:
-- Antigravity prompts or activity.
-- Manual code corrections.
-- Manual acceptance test results.
-- Lint/build results.
-- General project progress.
+---
 
-Preserve all existing log entries and formatting. Do not modify any other file.
+## Activity 8: Add/Edit Expense Form
 
+**Prompt given:** Create a reusable controlled ExpenseForm component for adding and editing expenses, including client-side validation, API error handling and form-state management.
 
-## Activity 10: Add Filters, Search and Pagination to Expense List
+**What Code0 generated:**
+- `client/src/components/ExpenseForm.jsx`
+- Updated `client/src/components/ExpenseList.jsx`
+- Updated `client/src/pages/Expenses.jsx`
+- Updated `client/src/index.css`
 
-**Prompt given to Code0:**
-Implement Step 2.5 – Filters, Search and Pagination UI for the Expense Tracker. Read `DECISIONS.md` first and follow the existing API design. Do not modify the server.
+Implemented:
+- Add and edit modes.
+- Title, amount, category, date and notes fields.
+- Client-side validation.
+- Edit and cancel actions.
+- Success messages.
+- API validation error display.
 
-Add:
-- `Filters.jsx` with category, date range, title search and Clear Filters.
-- Pagination with Previous/Next, current page, total pages and total expense count.
-- Page size of 10 expenses.
-- Debounced title search (approximately 400 ms).
-- API requests using the existing `getExpenses()` function with filters, page and limit.
-- Reset pagination to page 1 whenever a filter changes.
-- Prevent API requests when the From date is later than the To date.
-- Handle stale API responses using an effect cleanup flag.
-- Preserve current filters and page after create, edit and delete operations.
-- Automatically move to the last valid page if the current page becomes invalid after deletion.
-- Display separate empty states for no expenses and no matching filtered results.
+**Errors after prompt:** Initial lint checks identified effect-driven resets and an unused helper.
 
-Use React hooks only. Do not install additional packages or change server code.
+**Correction:** Code0 changed the form remounting approach and adjusted asynchronous state handling to satisfy lint.
 
-**Additional prompt given to Code0 (loading-state correction):**
-Fix the loading issue in the Expenses page where the expense list briefly appears and then remains stuck on Loading. The debounce timer should only update `appliedSearch` and must not change the loading state. Set loading to true when a valid API request actually starts inside the data-fetching effect. Preserve the existing debounce, stale-response cleanup, date validation, filters, pagination and CRUD functionality. Do not modify server code or unrelated files.
+**Additional manual correction:** The form reset behavior and empty API error-details fallback were subsequently reviewed and corrected manually.
 
-**What Code0 generated/modified:**
-- Created `client/src/components/Filters.jsx` for category, date and title filters.
-- Updated `client/src/components/ExpenseList.jsx` with pagination controls and total expense information.
-- Updated `client/src/pages/Expenses.jsx` to manage filters, debounced search, pagination, API fetching and loading states.
-- Updated `client/src/index.css` for filter and pagination styling.
-- Corrected the loading-state handling so the debounce timer does not leave the page stuck in Loading.
+**Outcome:** Add/edit functionality implemented, with manual acceptance testing completed.
 
-## Activity 11: Build Dashboard with Summary Cards, Category Chart and Monthly Table
+---
 
-**Prompt given to Code0:**
+## Activity 9: Delete Expense Functionality
 
-Read DECISIONS.md and the Summary endpoint section. The server is complete; do not touch server/. The Expenses page works; do not break it.
+**Prompt given:** Add a Delete button to each expense row with confirmation, pending-state handling, success/error messages and appropriate behavior when the currently edited expense is deleted.
 
-Add a Dashboard page using getSummary() with the following components and functionality:
+**What Code0 generated:**
+- Updated `client/src/components/ExpenseList.jsx`
+- Updated `client/src/pages/Expenses.jsx`
+- Updated `client/src/index.css`
 
-1. `SummaryCards.jsx`: Display monthly spending, all-time total and top category.
-2. `CategoryChart.jsx`: Create a horizontal CSS bar chart showing category totals and percentages, with division-by-zero protection.
-3. Add a monthly summary table displaying month, expense count and total, newest month first.
-4. `Dashboard.jsx`: Fetch summary data on mount and display loading, error with Retry, and empty states.
-5. Update `App.jsx` with Dashboard and Expenses tabs using React state, without a routing library. Render only the active page and make Dashboard the default tab.
+Implemented:
+- Delete confirmation showing expense title and amount.
+- Per-row button disabling during deletion.
+- Success handling.
+- 404 handling with list refresh.
+- Resetting edit mode when the currently edited expense is deleted.
 
-Format currency using the Indian locale and INR. Generate month labels from year and month values using UTC to avoid timezone-related month shifts.
+**Errors after prompt:** No major implementation errors reported.
 
-Use React hooks only. Do not install additional packages or modify server code.
+**Outcome:** Delete functionality implemented and all five manual acceptance scenarios passed.
 
-**What Code0 generated/modified:**
+---
 
-- Created `client/src/components/SummaryCards.jsx`.
-- Created `client/src/components/CategoryChart.jsx`.
-- Created `client/src/pages/Dashboard.jsx`.
-- Updated `client/src/App.jsx` with Dashboard and Expenses tabs.
-- Updated `client/src/index.css` with dashboard and chart styling.
+## Activity 10: Frontend Filters, Search and Pagination
+
+**Prompt given:** Add category and date filters, debounced title search, pagination controls, empty states and request handling to the Expenses page. Preserve existing CRUD functionality.
+
+**What Code0 generated:**
+- `client/src/components/Filters.jsx`
+- Updated `client/src/components/ExpenseList.jsx`
+- Updated `client/src/pages/Expenses.jsx`
+- Updated `client/src/index.css`
+
+Implemented:
+- Category and date filters.
+- Title search with approximately 400 ms debounce.
+- Ten records per page.
+- Previous/Next pagination.
+- Clear filters.
+- Invalid date-range handling.
+- Stale-response protection.
+- Refresh after create, edit and delete.
+
+**Error after prompt:** The expense list initially appeared and then remained stuck on "Loading expenses".
+
+**Root cause:** The search debounce effect called `setLoading(true)` after its timer completed, even when the search value was empty and no new API request was triggered.
+
+**Outcome:** The initial implementation required an additional corrective prompt, recorded separately below. After correction, all 11 manual acceptance scenarios passed.
+
+---
+
+## Activity 11: Dashboard
+
+**Prompt given:** Create a Dashboard using the existing summary API. Display monthly spending, all-time totals, top category, category-wise bars and monthly spending history. Add Dashboard and Expenses tabs.
+
+**What Code0 generated:**
+- `client/src/components/SummaryCards.jsx`
+- `client/src/components/CategoryChart.jsx`
+- `client/src/pages/Dashboard.jsx`
+- Updated `client/src/App.jsx`
+- Updated `client/src/index.css`
+
+Implemented:
+- Summary cards.
+- CSS-based category bars.
+- Monthly spending table.
+- Loading, error, retry and empty states.
+- Dashboard as the default page.
+- Tab-based navigation that fetches fresh summary data when Dashboard is reopened.
+
+**Errors after prompt:** An initial file-edit attempt was not applied. Code0 continued with the implementation and completed the task.
+
+**Outcome:** Dashboard implemented. Lint, build and all eight manual acceptance scenarios passed.
+
+---
+
+## Activity 12: Automated API Testing
+
+**Prompt given:** Create Jest and Supertest integration tests using `mongodb-memory-server`. Cover expense CRUD, filtering, search, pagination, summary aggregation and unknown routes. Verify database state for write operations.
+
+**What Code0 generated:**
+- `server/src/tests/expense.test.js`
+
+Created a test suite containing 36 automated API tests.
+
+The tests use the Express app exported from `app.js` and an isolated in-memory MongoDB instance.
+
+**Errors after prompt:**
+
+1. Code0's initial test run failed during Mongoose connection with:
+
+   `Missing required sub-document 'driver' in the client metadata document`
+
+2. The default in-memory MongoDB version was incompatible with the installed runtime combination. Code0 attempted a MongoDB version pin, but the connection issue persisted.
+
+3. After the test setup was corrected, 35 of 36 tests passed. The operator-shaped query test expected HTTP 400 but received HTTP 200.
+
+**Corrections and manual changes:**
+- The test connection setup was adjusted using the Node.js OS runtime adapter.
+- The expense controller was manually updated to reject unknown query parameters, including operator-shaped query input.
+- The full suite was rerun successfully.
+
+**Outcome:** All 36 automated API tests passed. A separate individual test also passed.
+
+---
+
+# Additional Corrective Prompt: Expense List Loading Issue
+
+This was a separate prompt given after Activity 10, specifically to correct the loading issue.
+
+**Prompt given:** Fix the persistent loading issue in `client/src/pages/Expenses.jsx`.
+
+Requirements included:
+- Remove loading-state changes from the debounce timer.
+- Let the debounce timer update only the applied search value.
+- Set loading to true when a valid API request actually starts.
+- Preserve existing filters, pagination, stale-response protection and CRUD behavior.
+- Do not modify server files.
+- Run frontend lint and production build.
+
+**What Code0 modified:**
+- `client/src/pages/Expenses.jsx`
+
+**Correction implemented:**
+The debounce timer now updates only the applied search value. The data-fetching effect manages loading state immediately before starting a valid API request.
+
+**Outcome:** The persistent loading issue was fixed. Frontend lint and production build passed.
+
+---
+
+# Review-Only Prompt: Expense Model
+
+The model was also reviewed against `DECISIONS.md`.
+
+**Prompt given:** Review the Expense Mongoose model for required fields, types, validation rules, category enum, date validation, timestamps and descending date index. Do not modify any files.
+
+**What Code0 did:** Inspected the model and reported that the requirements were satisfied, along with potential edge cases involving positive amounts below 0.01 and date/time interpretation.
+
+**Outcome:** Review only. No files were modified.
+
+---
+
+## Final Summary
+
+Code0 was used as a development assistant for backend setup, API implementation, frontend components, dashboard functionality and automated tests.
+
+The implementation was independently reviewed through:
+- Manual API testing.
+- Frontend acceptance testing.
+- MongoDB Compass verification.
+- Jest/Supertest integration tests.
+- ESLint checks.
+- Production builds.
+- Representative mutation testing.
+
+Manual corrections were made where necessary. The final implementation and its behavior were verified separately rather than relying solely on Code0's generated output.

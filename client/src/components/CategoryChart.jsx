@@ -1,3 +1,5 @@
+import { InboxIcon } from "./Icons";
+
 const formatCurrency = (amount) =>
   Number(amount || 0).toLocaleString("en-IN", {
     style: "currency",
@@ -11,12 +13,27 @@ function CategoryChart({ categories, allTimeTotal }) {
   );
 
   if (categories.length === 0) {
-    return <p className="status-message">No category spending to show.</p>;
+    return (
+      <section className="dashboard-section" aria-labelledby="category-spending-heading">
+        <div className="section-header">
+          <h2 id="category-spending-heading">Spending by category</h2>
+        </div>
+        <div className="state-card">
+          <InboxIcon />
+          <p>No category spending to show.</p>
+        </div>
+      </section>
+    );
   }
 
   return (
-    <section className="dashboard-section">
-      <h2>Spending by category</h2>
+    <section className="dashboard-section" aria-labelledby="category-spending-heading">
+      <div className="section-header">
+        <h2 id="category-spending-heading">Spending by category</h2>
+        <p className="section-subtitle">
+          Breakdown across all recorded expenses.
+        </p>
+      </div>
       <div className="category-chart">
         {categories.map((category) => {
           const barWidth =
@@ -27,20 +44,42 @@ function CategoryChart({ categories, allTimeTotal }) {
             allTimeTotal > 0 ? (category.total / allTimeTotal) * 100 : 0;
 
           return (
-            <div className="category-row" key={category.category}>
+            <div
+              className="category-row"
+              data-category={category.category}
+              key={category.category}
+            >
               <div className="category-label">
-                <span>{category.category}</span>
-                <span>{formatCurrency(category.total)}</span>
+                <span className="category-name">
+                  <span className="category-dot" aria-hidden="true" />
+                  {category.category}
+                </span>
+                <span className="category-amount">
+                  {formatCurrency(category.total)}
+                </span>
               </div>
-              <div className="category-bar-track">
+              <div
+                className="category-bar-track"
+                role="progressbar"
+                aria-label={`${category.category} spending share`}
+                aria-valuenow={Number(percentage.toFixed(1))}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
                 <div
                   className="category-bar"
                   style={{ width: `${barWidth}%` }}
                 />
               </div>
-              <span className="category-percentage">
-                {percentage.toFixed(1)}% of all-time spending
-              </span>
+              <div className="category-meta">
+                <span>{percentage.toFixed(1)}% of all-time spending</span>
+                {category.count !== undefined && (
+                  <span>
+                    {category.count}{" "}
+                    {category.count === 1 ? "expense" : "expenses"}
+                  </span>
+                )}
+              </div>
             </div>
           );
         })}

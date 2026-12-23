@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getSummary } from "../api/expenses";
 import CategoryChart from "../components/CategoryChart";
+import { AlertCircleIcon, InboxIcon } from "../components/Icons";
 import SummaryCards from "../components/SummaryCards";
 
 const formatCurrency = (amount) =>
@@ -53,11 +54,23 @@ function Dashboard() {
     setRetryKey((key) => key + 1);
   };
 
+  const renderHeader = () => (
+    <header className="page-header">
+      <h1>Dashboard</h1>
+      <p className="page-subtitle">
+        Overview of your spending habits, categories, and monthly totals.
+      </p>
+    </header>
+  );
+
   if (loading) {
     return (
       <main className="app-container">
-        <h1>Dashboard</h1>
-        <p className="status-message">Loading dashboard...</p>
+        {renderHeader()}
+        <div className="state-card" role="status">
+          <div className="loading-spinner" aria-hidden="true" />
+          <p>Loading dashboard...</p>
+        </div>
       </main>
     );
   }
@@ -65,9 +78,12 @@ function Dashboard() {
   if (error) {
     return (
       <main className="app-container">
-        <h1>Dashboard</h1>
+        {renderHeader()}
         <div className="error-state" role="alert">
-          <p>{error}</p>
+          <div className="error-state-content">
+            <AlertCircleIcon />
+            <p>{error}</p>
+          </div>
           <button type="button" onClick={retry}>
             Retry
           </button>
@@ -79,10 +95,12 @@ function Dashboard() {
   if (!summary || summary.total.count === 0) {
     return (
       <main className="app-container">
-        <h1>Dashboard</h1>
-        <p className="status-message">
-          Add an expense to see your dashboard
-        </p>
+        {renderHeader()}
+        <div className="state-card">
+          <InboxIcon />
+          <strong>No spending data yet</strong>
+          <p>Add an expense to see your dashboard summary and breakdowns.</p>
+        </div>
       </main>
     );
   }
@@ -94,39 +112,56 @@ function Dashboard() {
 
   return (
     <main className="app-container">
-      <h1>Dashboard</h1>
+      {renderHeader()}
       <SummaryCards summary={summary} />
-      <CategoryChart
-        categories={summary.byCategory}
-        allTimeTotal={summary.total.amount}
-      />
-      <section className="dashboard-section">
-        <h2>Monthly spending</h2>
-        {newestFirstMonths.length === 0 ? (
-          <p className="status-message">No monthly spending to show.</p>
-        ) : (
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Month</th>
-                  <th>Expenses</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {newestFirstMonths.map(({ year, month, total, count }) => (
-                  <tr key={`${year}-${month}`}>
-                    <td>{formatMonth(year, month)}</td>
-                    <td>{count}</td>
-                    <td>{formatCurrency(total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <div className="dashboard-grid">
+        <CategoryChart
+          categories={summary.byCategory}
+          allTimeTotal={summary.total.amount}
+        />
+        <section className="dashboard-section" aria-labelledby="monthly-spending-heading">
+          <div className="section-header">
+            <h2 id="monthly-spending-heading">Monthly spending</h2>
+            <p className="section-subtitle">
+              Recorded expense totals ordered from newest to oldest.
+            </p>
           </div>
-        )}
-      </section>
+          {newestFirstMonths.length === 0 ? (
+            <div className="state-card">
+              <InboxIcon />
+              <p>No monthly spending to show.</p>
+            </div>
+          ) : (
+            <div
+              className="table-wrapper"
+              tabIndex={0}
+              role="region"
+              aria-labelledby="monthly-spending-heading"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th className="col-numeric">Expenses</th>
+                    <th className="col-numeric">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {newestFirstMonths.map(({ year, month, total, count }) => (
+                    <tr key={`${year}-${month}`}>
+                      <td className="col-title">{formatMonth(year, month)}</td>
+                      <td className="col-numeric">{count}</td>
+                      <td className="col-numeric col-amount">
+                        {formatCurrency(total)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

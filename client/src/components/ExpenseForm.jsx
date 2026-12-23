@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AlertCircleIcon } from "./Icons";
 
 const categories = [
   "Food",
@@ -100,7 +101,7 @@ function ExpenseForm({ initialValues, onSubmit, onCancel, submitting }) {
         notes: values.notes,
       });
 
-// Reset only after a successful creation.
+      // Reset only after a successful creation.
       if (!initialValues) {
         setValues(getInitialFormValues(null));
         setFieldErrors({});
@@ -111,16 +112,24 @@ function ExpenseForm({ initialValues, onSubmit, onCancel, submitting }) {
         Array.isArray(error.details) && error.details.length > 0
           ? error.details
           : error.message || "Something went wrong. Please try again."
-        );
-      }
-    };
+      );
+    }
+  };
 
   return (
     <form className="expense-form" onSubmit={handleSubmit} noValidate>
-      <h2>{initialValues ? "Edit expense" : "Add expense"}</h2>
+      <div className="form-header">
+        <h2>{initialValues ? "Edit expense" : "Add expense"}</h2>
+        <span
+          className={`form-mode-badge${initialValues ? " editing" : ""}`}
+        >
+          {initialValues ? "Editing" : "New entry"}
+        </span>
+      </div>
 
       {submitError && (
         <div className="form-error" role="alert">
+          <AlertCircleIcon />
           {Array.isArray(submitError) ? (
             <ul>
               {submitError.map((message, index) => (
@@ -141,6 +150,7 @@ function ExpenseForm({ initialValues, onSubmit, onCancel, submitting }) {
           type="text"
           minLength={2}
           maxLength={100}
+          placeholder="e.g., Grocery shopping"
           value={values.title}
           onChange={handleChange}
           aria-invalid={Boolean(fieldErrors.title)}
@@ -154,7 +164,7 @@ function ExpenseForm({ initialValues, onSubmit, onCancel, submitting }) {
       </div>
 
       <div className="form-field">
-        <label htmlFor="expense-amount">Amount</label>
+        <label htmlFor="expense-amount">Amount (INR)</label>
         <input
           id="expense-amount"
           name="amount"
@@ -162,6 +172,7 @@ function ExpenseForm({ initialValues, onSubmit, onCancel, submitting }) {
           min="0"
           max="10000000"
           step="0.01"
+          placeholder="0.00"
           value={values.amount}
           onChange={handleChange}
           aria-invalid={Boolean(fieldErrors.amount)}
@@ -219,13 +230,14 @@ function ExpenseForm({ initialValues, onSubmit, onCancel, submitting }) {
         )}
       </div>
 
-      <div className="form-field">
-        <label htmlFor="expense-notes">Notes</label>
+      <div className="form-field form-field-full">
+        <label htmlFor="expense-notes">Notes (optional)</label>
         <textarea
           id="expense-notes"
           name="notes"
           maxLength={300}
           rows={3}
+          placeholder="Add details such as merchant or context..."
           value={values.notes}
           onChange={handleChange}
           aria-invalid={Boolean(fieldErrors.notes)}
@@ -240,7 +252,11 @@ function ExpenseForm({ initialValues, onSubmit, onCancel, submitting }) {
 
       <div className="form-actions">
         <button type="submit" disabled={submitting}>
-          {submitting ? "Saving..." : initialValues ? "Update expense" : "Add expense"}
+          {submitting
+            ? "Saving..."
+            : initialValues
+              ? "Update expense"
+              : "Add expense"}
         </button>
         {initialValues && (
           <button

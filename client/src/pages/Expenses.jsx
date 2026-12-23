@@ -12,10 +12,21 @@ import {
   updateExpense,
 } from "../api/expenses";
 import ExpenseForm from "../components/ExpenseForm";
-import Filters from "../components/Filters";
 import ExpenseList from "../components/ExpenseList";
+import Filters from "../components/Filters";
+import {
+  AlertCircleIcon,
+  CheckCircleIcon,
+  TrashIcon,
+} from "../components/Icons";
 
 const PAGE_SIZE = 10;
+
+const formatCurrency = (amount) =>
+  Number(amount).toLocaleString("en-IN", {
+    style: "currency",
+    currency: "INR",
+  });
 
 function Expenses() {
   const [expenses, setExpenses] = useState([]);
@@ -37,7 +48,9 @@ function Expenses() {
   const [successMessage, setSuccessMessage] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [expenseToDelete, setExpenseToDelete] = useState(null);
   const successTimer = useRef(null);
+  const confirmDialogRef = useRef(null);
 
   const dateRangeError =
     filters.from && filters.to && filters.from > filters.to
@@ -139,6 +152,19 @@ function Expenses() {
     return () => clearTimeout(timeout);
   }, [filters.search]);
 
+  useEffect(() => {
+    const dialog = confirmDialogRef.current;
+    if (!dialog) {
+      return;
+    }
+
+    if (expenseToDelete && !dialog.open) {
+      dialog.showModal();
+    } else if (!expenseToDelete && dialog.open) {
+      dialog.close();
+    }
+  }, [expenseToDelete]);
+
   const handleFilterChange = (name, value) => {
     setFilters((currentFilters) => ({ ...currentFilters, [name]: value }));
     setPage(1);
@@ -190,19 +216,21 @@ function Expenses() {
     }
   };
 
-  const handleDelete = async (expense) => {
-    const formattedAmount = Number(expense.amount).toLocaleString("en-IN", {
-      style: "currency",
-      currency: "INR",
-    });
-    const confirmed = window.confirm(
-      `Delete "${expense.title}" (${formattedAmount})?`
-    );
+  const handleRequestDelete = (expense) => {
+    setExpenseToDelete(expense);
+  };
 
-    if (!confirmed) {
+  const handleCancelDelete = () => {
+    setExpenseToDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    const expense = expenseToDelete;
+    if (!expense) {
       return;
     }
 
+    setExpenseToDelete(null);
     setDeletingId(expense._id);
     setDeleteError("");
 
@@ -236,12 +264,20 @@ function Expenses() {
 
   return (
     <main className="app-container">
-      <h1>Expenses</h1>
+      <header className="page-header">
+        <h1>Expenses</h1>
+        <p className="page-subtitle">
+          Add, edit, filter, and manage your daily transactions.
+        </p>
+      </header>
+
       {successMessage && (
         <p className="success-message" role="status">
-          {successMessage}
+          <CheckCircleIcon />
+          <span>{successMessage}</span>
         </p>
       )}
+
       <ExpenseForm
         key={editingExpense?._id || "new"}
         initialValues={editingExpense}
@@ -249,21 +285,29 @@ function Expenses() {
         onCancel={() => setEditingExpense(null)}
         submitting={submitting}
       />
+
       <Filters
         filters={filters}
         onChange={handleFilterChange}
         onClear={handleClearFilters}
       />
+
       {dateRangeError && (
         <p className="filter-error" role="alert">
-          {dateRangeError}
+          <AlertCircleIcon />
+          <span>{dateRangeError}</span>
         </p>
       )}
+
       {deleteError && (
         <div className="error-state" role="alert">
-          <p>{deleteError}</p>
+          <div className="error-state-content">
+            <AlertCircleIcon />
+            <p>{deleteError}</p>
+          </div>
         </div>
       )}
+
       {!dateRangeError && (
         <ExpenseList
           expenses={expenses}
@@ -271,7 +315,7 @@ function Expenses() {
           error={error}
           onRetry={refreshExpenses}
           onEdit={setEditingExpense}
-          onDelete={handleDelete}
+          onDelete={handleRequestDelete}
           deletingId={deletingId}
           page={page}
           totalPages={totalPages}
@@ -280,6 +324,47 @@ function Expenses() {
           hasFilters={hasFilters}
         />
       )}
+
+      <dialog
+        ref={confirmDialogRef}
+        className="confirm-dialog"
+        aria-labelledby="delete-dialog-title"
+        aria-describedby="delete-dialog-description"
+        onCancel={handleCancelDelete}
+      >
+        <div className="confirm-dialog-body">
+          <span className="confirm-dialog-icon" aria-hidden="true">
+            <TrashIcon />
+          </span>
+          <div className="confirm-dialog-content">
+            <h3 id="delete-dialog-title">Delete expense</h3>
+            <p id="delete-dialog-description">
+              {expenseToDelete
+                ? `Are you sure you want to delete "${expenseToDelete.title}" (${formatCurrency(
+                    expenseToDelete.amount
+                  )})? This action cannot be undone.`
+                : ""}
+            </p>
+          </div>
+        </div>
+        <div className="confirm-dialog-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={handleCancelDelete}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="danger-solid-button"
+            onClick={handleConfirmDelete}
+          >
+            <TrashIcon />
+            Delete
+          </button>
+        </div>
+      </dialog>
     </main>
   );
 }
